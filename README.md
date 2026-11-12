@@ -114,5 +114,5 @@ docs/          the security audit and its summary
 
 ## More
 
-- [docs/audit-summary.md](docs/audit-summary.md): a short review of the 2026 security audit, and the open backlog.
-- [docs/security-audit.md](docs/security-audit.md): the full record.
+- [docs/security-audit/audit-summary.md](docs/security-audit/audit-summary.md): a short review of the 2026 security audit, and the open backlog.
+- [docs/security-audit/security-audit.md](docs/security-audit/security-audit.md): the full record.

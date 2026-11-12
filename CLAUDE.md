@@ -29,9 +29,9 @@ Render deploys by hand from `main`, so a merge is not a deploy.
 
 ## Docs
 
-- Before security, auth or dependency work, read `docs/audit-summary.md` (the open
-  backlog). `docs/security-audit.md` is the full record.
+- Before security, auth or dependency work, read `docs/security-audit/audit-summary.md` (the open
+  backlog). `docs/security-audit/security-audit.md` is the full record.
 - Feature plans live in `docs/<feature>/plan.md`.
-- Propose edits to `docs/security-audit.md`, `docs/audit-summary.md` and README.md in
+- Propose edits to `docs/security-audit/security-audit.md`, `docs/security-audit/audit-summary.md` and README.md in
   chat with exact lines. Jordan approves them.
 - Docs record that a secret was found, where, and when it was rotated, never its value.
