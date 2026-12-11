@@ -1,6 +1,6 @@
 # Hero 3D model: implementation plan
 
-This plan covers the homepage hero from design mockup 1c: a live 3D campsite scene whose pins set the activity search. Steps 1–4 and 6 are built and reviewed. Step 5 (the still render) waits on the owner's first browser check. This file records the decisions, the problems that shaped them, the steps, and what is still open.
+This plan covers the homepage hero from design mockup 1c: a live 3D campsite scene whose pins set the activity search. Steps 1–4 and 6 are built and reviewed. Step 5 (the still render) is started: the live scene passed the owner's first browser check. This file records the decisions, the problems that shaped them, the steps, and what is still open.
 
 - [Hero 3D model: implementation plan](#hero-3d-model-implementation-plan)
   - [Status](#status)
@@ -17,7 +17,7 @@ This plan covers the homepage hero from design mockup 1c: a live 3D campsite sce
 
 - Updated: 2026-11-11, after a review against the repo and the owner's answers. Approved. Building on `feat/hero-scene`, from `main` at `e0214e0`.
 - Source: Claude Design mockup "1c" (`Homepage Hero Options.dc.html`). Read from its published code. Not run in a browser.
-- Waiting on the owner (see [Open questions](#open-questions)): the pause control decision, the compression check, and the first browser check at `localhost:3335`.
+- Waiting on the owner: the still capture (step 5) and the rest of the step 7 checks.
 - The owner's Mac clone has an untracked copy of this file at the same path. Move or delete it before pulling a commit that contains this file, or git refuses to pull.
 
 ## What 1c is
@@ -120,7 +120,7 @@ Commit one step group at a time. `npm test`, `npm run lint` and `npm run format:
 
   The desktop LCP is above the 2.5 s target before any change. Step 7 must not be worse than these. The mobile JS figure is the one a phone must not grow, since phones should not load three.js at all. The gap between desktop and mobile JS (about 1 MB) is not explained. An earlier guess that it was Mapbox was wrong: Mapbox loads on the list pages for every visitor. The 2,489 kB figure may also be all bytes transferred, not JS only, since it came from the Network panel's total. Lighthouse reports JS alone; see the note below.
 
-  The table above is `main`, measured in DevTools. Separately, the owner ran Lighthouse on the branch (2026-11-12): LCP 1.72 s, CLS 0.005, TBT 0, JS 1,216 kB. The two sets cannot be compared: different tools, and Lighthouse simulates throttling. The branch's JS total is below the baseline's although the branch adds about 766 kB of three.js, so either the baseline figure was all bytes transferred, or Lighthouse stopped measuring before three.js loaded (it loads after the `load` event). Whether the scene appeared during that run is unconfirmed. For a valid comparison, run one tool on both builds.
+  The table above is `main`, measured in DevTools. Separately, the owner ran Lighthouse on the branch (2026-11-12): LCP 1.72 s, CLS 0.005, TBT 0, JS 1,216 kB. The two sets cannot be compared: different tools, and Lighthouse simulates throttling. The branch's JS total is below the baseline's although the branch adds about 766 kB of three.js, so either the baseline figure was all bytes transferred, or Lighthouse stopped measuring before three.js loaded (it loads after the `load` event). The owner confirmed reduced motion was off during that run, so the scene was not disabled. For a valid comparison, run one tool on both builds.
 
 ### 1. Serve three.js from this app
 
@@ -189,20 +189,73 @@ File: `public/js/heroSearch.js`, about 15 lines.
 
 ### 5. The still render
 
-Done once live mode works in the owner's browser.
+Started 2026-12-11, after the owner confirmed the live scene.
 
-- **How still and live line up.** The live camera's framing (`frame()` in `campsiteScene.mjs`) fits the frame box's width up to an aspect of 2.4 (`VIEW.maxAspect`), cropping the height around a line 60% down. Wider than that, it holds the height and shows more land at the sides. Still mode applies the same rule in 2D:
-  - the capture records, in the camera's view coordinates at rest, the image's rectangle, each pin's point, and the frame box's extents
-  - still mode maps those to pixels for the element's size, so the image and the pins sit where the live scene puts them at every width, and the fade doesn't jump
-  - this needs a handful of recorded numbers and no three.js
-- **The capture covers every hero from 900px to 2560px:** wide enough for the widest (height-fitted) view, and tall enough for the tallest 900px hero. Measure the hero's tallest height at 900px first.
-- **Bytes.** One large image is mostly cropped on a 2560×700 hero, yet it downloads at `fetchpriority="high"`. Offer two or three widths in `srcset` and measure. If most of the bytes go unseen, capture one still per breakpoint instead.
-- **Owner, at `http://localhost:3335`:** run a console snippet, added to this plan when step 5 starts. It freezes time at 0, zeroes the mouse offset, renders the capture rectangle, and downloads it as WebP with the recorded numbers as JSON.
-- The browser saves the files on the Mac. The owner puts them in a new folder in the Mac's `v12/docs`, such as `hero-still/` (not `hero-3d-model/`). The container reads them from the docs mount and copies them into `public/images/hero-scene/`. Record their sizes here.
+**How still and live line up.** The live camera (`frame()` in `campsiteScene.mjs`) fits the frame box's width up to an aspect of 2.4 (`VIEW.maxAspect`). Wider than that, it holds the height. For a hero `w` by `h` this comes to one rule, with `S = min(w, 2.4h)`:
+
+```text
+screen x = 0.7w + u * S
+screen y = 0.6h - v * S
+```
+
+`u` and `v` are a point's position in the camera's view, in frame widths, from the point the camera keeps 70% across and 60% down. Still mode can apply the rule in CSS alone (`container-type: size`, `cqw` and `cqh`), with no three.js and no JavaScript. Checked in Node: it matches the live projection to the pixel from 900x700 to 2560x700.
+
+| Pin | u | v |
+| --- | --- | --- |
+| Camping | 0.0132 | -0.0068 |
+| Auto touring | -0.0842 | 0.0202 |
+| Fishing | 0.0211 | -0.0784 |
+| Hiking | 0.0447 | 0.0646 |
+| Climbing | 0.0887 | 0.1935 |
+
+The image covers u from -1.07 to 0.46 and v from -0.4 to 0.6, enough for every hero 900px to 2560px wide and 700px to 900px tall. So its box is `left: 0.7w - 1.07S`, `top: 0.6h - 0.6S`, `width: 1.53S`, `height: S`.
+
+**Bytes.** The capture makes two widths for `srcset`. The image may be the LCP element and loads at `fetchpriority="high"`, so record the sizes here before choosing.
+
+**Capture (owner, at `http://localhost:3335/campsites`).** With the live scene showing, paste this into the console. Chrome may ask to allow two downloads. Reload afterwards.
+
+```js
+
+(() => {
+  const el = document.querySelector('wandur-campsite')
+  if (!el?.hasAttribute('data-live')) return 'The live scene is not running.'
+  cancelAnimationFrame(el._frameId)
+  const {_world: world, _renderer: renderer, _cam: cam} = el
+  // At an aspect of 2.4 the framing gives its unit (width) and origin.
+  world.frame(cam, 2400, 1000)
+  const unit = cam.right - cam.left
+  const x0 = cam.left + 0.7 * unit
+  const y0 = cam.top - 0.6 * (cam.top - cam.bottom)
+  Object.assign(cam, {
+    left: x0 - 1.07 * unit, right: x0 + 0.46 * unit,
+    top: y0 + 0.6 * unit, bottom: y0 - 0.4 * unit,
+  })
+  cam.updateProjectionMatrix()
+  world.tick(0)
+  renderer.setPixelRatio(1)
+  for (const width of [2560, 3840]) {
+    world.scene.traverse((o) => { if (o.isPoints) o.material.size = (2.2 * width) / 2560 })
+    renderer.setSize(width, Math.round(width / 1.53), false)
+    renderer.render(world.scene, cam)
+    renderer.domElement.toBlob((blob) => {
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `hero-still-${width}.${blob.type.split('/')[1]}`
+      a.click()
+      console.log(a.download, Math.round(blob.size / 1024), 'KB')
+    }, 'image/webp', 0.82)
+  }
+  return 'Capturing. Reload the page after both files download.'
+})()
+```
+
+Put the two files in a new folder in the Mac's `v12/docs`, `hero-still/` (not `hero-3d-model/`). The container reads them from the docs mount and copies them into `public/images/hero-scene/`. If the scene changes, capture again.
+
+**Then the code:**
+
 - The shadow root gets a `<slot>`, or the `<picture>` placed inside `<wandur-campsite>` won't render once the element upgrades.
 - Pins stay shown in still mode, so a focused pin keeps focus when the live scene starts or stops.
 - Gate the hint on the pins being shown, not on `:defined`.
-- If the scene changes, capture the still again.
 
 ### 6. Tests
 
@@ -218,6 +271,19 @@ The existing tests, `csp.test.js` and `inlineScripts.test.js` included, must pas
 Open the PR with `[render preview]` in its title. The preview's build log shows whether Render runs the `postinstall`, and the preview site shows whether `/vendor/three/three.module.js` is served.
 
 ### 7. Browser check (owner, at `http://localhost:3335`)
+
+**First pass, 2026-12-11, live scene only:**
+
+| Check | Result |
+| --- | --- |
+| Text clear of the pins | Pass |
+| Each pin sets the dropdown | Pass |
+| Keyboard order and focus ring | Pass |
+| Motion is smooth on the owner's display | Pass |
+| Colors, lighting, framing and readability against the design | Pass |
+| Reduced motion on | No scene, as designed |
+
+Not reported yet: all five pins whole at 900, 1280 and 1920px; the dropdown setting the pin; Back; forced colors; touch scrolling; no three.js request at 390px or with reduced motion; the checks that need the still.
 
 The container serves the branch on port 3335. The Mac clone doesn't need the branch.
 
