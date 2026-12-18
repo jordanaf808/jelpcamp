@@ -10,43 +10,81 @@ import {buildScene} from './campsiteScene.mjs'
  *   host, the element (its size, the pointer); mount(canvas), which puts the
  *   canvas in its shadow root; place(points, choose), which moves the pins,
  *   and with choose also decides which show; values, the pins' Activity
- *   values in order.
+ *   values in order; lost(), called if the GPU drops the WebGL context.
  * @returns {Promise<{run: function(): void, resize: function(): void,
  *   stop: function(): void}>}
- *   Throws, after cleaning up, if there is no WebGL 2.
+ *   Throws, after cleaning up, if there is no WebGL 2 or the build fails.
  */
-export const start = async (T, {host, mount, place, values}) => {
+export const start = async (T, {host, mount, place, values, lost}) => {
 	const canvas = document.createElement('canvas')
 	canvas.setAttribute('aria-hidden', 'true')
 	mount(canvas)
-	// Asked for here, so a missing WebGL 2 (three.js needs it) throws before
-	// the scene is built, and before three.js logs its own console.error.
-	const options = {antialias: true, alpha: true}
-	const gl = canvas.getContext('webgl2', options)
-	if (!gl) {
-		canvas.remove()
-		throw new Error('WebGL 2 is unavailable.')
-	}
-	const renderer = new T.WebGLRenderer({canvas, context: gl, ...options})
-	renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
-	renderer.setClearColor(0x000000, 0)
-	renderer.shadowMap.enabled = true
-	renderer.shadowMap.type = T.PCFShadowMap
-	// Nothing that casts a shadow moves, so the shadow map is drawn once.
-	renderer.shadowMap.autoUpdate = false
-	renderer.shadowMap.needsUpdate = true
+	const mouse = {x: 0, y: 0, easedX: 0, easedY: 0}
+	let renderer = null
+	let world = null
+	let onScreen = null
+	let running = false
+	let frameId = 0
 
-	const world = buildScene(T)
+	const onPointerMove = (e) => {
+		if (e.pointerType === 'touch') return
+		const r = host.getBoundingClientRect()
+		mouse.x = (e.clientX - r.left) / r.width - 0.5
+		mouse.y = (e.clientY - r.top) / r.height - 0.5
+	}
+	const onPointerLeave = () => {
+		mouse.x = mouse.y = 0
+	}
+
+	// Undoes everything, from any point after the canvas was mounted.
+	const stop = () => {
+		running = false
+		cancelAnimationFrame(frameId)
+		onScreen?.disconnect()
+		host.removeEventListener('pointermove', onPointerMove)
+		host.removeEventListener('pointerleave', onPointerLeave)
+		canvas.removeEventListener('webglcontextlost', lost)
+		world?.scene.traverse((obj) => {
+			obj.geometry?.dispose()
+			for (const mat of [].concat(obj.material || [])) mat.dispose()
+		})
+		// dispose() keeps the WebGL context. Losing it, and dropping the
+		// canvas, frees it: a browser holds only a few at a time.
+		renderer?.dispose()
+		renderer?.forceContextLoss()
+		canvas.remove()
+	}
+
+	try {
+		// Asked for here, so a missing WebGL 2 (three.js needs it) throws
+		// before the scene is built, and before three.js logs a console.error.
+		const options = {antialias: true, alpha: true}
+		const gl = canvas.getContext('webgl2', options)
+		if (!gl) throw new Error('WebGL 2 is unavailable.')
+		// A GPU reset or a switch between GPUs drops the context. The element
+		// then goes back to its still.
+		canvas.addEventListener('webglcontextlost', lost)
+		renderer = new T.WebGLRenderer({canvas, context: gl, ...options})
+		renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+		renderer.setClearColor(0x000000, 0)
+		renderer.shadowMap.enabled = true
+		renderer.shadowMap.type = T.PCFShadowMap
+		// Nothing that casts a shadow moves, so the shadow map is drawn once.
+		renderer.shadowMap.autoUpdate = false
+		renderer.shadowMap.needsUpdate = true
+		world = buildScene(T)
+	} catch (err) {
+		stop()
+		throw err
+	}
+
 	const anchors = values.map((value) => world.anchors[value])
 	const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160)
 	const v = new T.Vector3()
-	const mouse = {x: 0, y: 0, easedX: 0, easedY: 0}
 	let w = 1
 	let h = 1
 	let t = 0
-	let running = false
 	let visible = true
-	let frameId = 0
 
 	const project = (point) => {
 		v.copy(point).project(cam)
@@ -78,41 +116,14 @@ export const start = async (T, {host, mount, place, values}) => {
 		frame(0)
 	}
 
-	const onPointerMove = (e) => {
-		if (e.pointerType === 'touch') return
-		const r = host.getBoundingClientRect()
-		mouse.x = (e.clientX - r.left) / r.width - 0.5
-		mouse.y = (e.clientY - r.top) / r.height - 0.5
-	}
-	const onPointerLeave = () => {
-		mouse.x = mouse.y = 0
-	}
-	const onScreen = new IntersectionObserver(([entry]) => {
-		visible = entry.isIntersecting
-	})
-
-	const stop = () => {
-		running = false
-		cancelAnimationFrame(frameId)
-		onScreen.disconnect()
-		host.removeEventListener('pointermove', onPointerMove)
-		host.removeEventListener('pointerleave', onPointerLeave)
-		world.scene.traverse((obj) => {
-			obj.geometry?.dispose()
-			for (const mat of [].concat(obj.material || [])) mat.dispose()
-		})
-		// dispose() keeps the WebGL context. Losing it, and dropping the
-		// canvas, frees it: a browser holds only a few at a time.
-		renderer.dispose()
-		renderer.forceContextLoss()
-		canvas.remove()
-	}
-
 	// The first frame is drawn at once, so the pins never show unplaced.
 	const run = () => {
 		running = true
 		host.addEventListener('pointermove', onPointerMove)
 		host.addEventListener('pointerleave', onPointerLeave)
+		onScreen = new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting
+		})
 		onScreen.observe(host)
 		resize()
 		let last = performance.now()
@@ -125,8 +136,8 @@ export const start = async (T, {host, mount, place, values}) => {
 		frameId = requestAnimationFrame(step)
 	}
 
-	resize()
 	try {
+		resize()
 		// Compiles the shaders off the main thread where the GPU driver allows
 		// it, instead of in the first frame.
 		await renderer.compileAsync(world.scene, cam)

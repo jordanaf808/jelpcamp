@@ -97,13 +97,21 @@
 	.landing-hero__scene {
 		position: absolute;
 		inset: 0;
-		container-type: size;
 	}
 
 	/* The still sits where the live camera puts the scene. For a hero w x h,
 	   S = min(w, 2.4h), and the point 70% across and 60% down is the image's
 	   (1.07S, 0.6S). frame() in campsiteScene.mjs is the source of these
-	   numbers; the plan's step 5 explains them. */
+	   numbers; the plan's step 5 explains them. The <picture> is the size
+	   container, not <wandur-campsite>: containment there would make a
+	   stacking context and trap the pins under the shade and text. */
+	.landing-hero__still {
+		position: absolute;
+		inset: 0;
+		display: block;
+		container-type: size;
+	}
+
 	.landing-hero__still img {
 		--s: min(100cqw, 240cqh);
 		position: absolute;

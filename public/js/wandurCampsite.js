@@ -20,19 +20,24 @@
 	// (campsiteScene.mjs), as do 0.7, 0.6 and the aspect cap of 2.4; the still's
 	// CSS in campsites.css uses the same numbers. See the plan's step 5.
 	const STILL = {x: 0.7, y: 0.6, maxAspect: 2.4}
+	// Left to right, so the tab order follows the screen.
 	const PINS = [
-		{value: '9', label: 'Camping', u: 0.0132, v: -0.0068},
 		{value: '4', label: 'Auto touring', u: -0.0842, v: 0.0202},
+		{value: '9', label: 'Camping', u: 0.0132, v: -0.0068},
 		{value: '11', label: 'Fishing', u: 0.0211, v: -0.0784},
 		{value: '14', label: 'Hiking', u: 0.0447, v: 0.0646},
 		{value: '7', label: 'Climbing', u: 0.0887, v: 0.1935},
 	]
+	// The focus ring's 2px outline, 2px offset, and 2px to spare.
+	const RING = 6
 	const PIN_PARTS =
 		'<span class="label"></span><span class="stem"></span><span class="dot"></span>'
 	// Shadow DOM sees the page's custom properties but not its focus ring, so
-	// .pin restates the ring. The host makes no stacking context, so .pins'
-	// z-index lifts the pins over the hero's shade and text; the canvas stays.
-	// The still hides once the live canvas has faded in over it.
+	// .pin restates the ring. The host makes no stacking context (keep it
+	// free of containment), so .pins' z-index lifts the pins over the hero's
+	// shade and text; the canvas stays. The still hides once the live canvas
+	// has faded in over it. Page CSS can't reach in, so reduced motion is
+	// restated here too.
 	const CSS = `
 :host{display:block;position:relative;overflow:hidden}
 canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .6s}
@@ -51,6 +56,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 .pin[aria-pressed="true"] .label{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .pin[aria-pressed="true"] .dot{background:var(--accent);box-shadow:0 0 0 4px rgba(232,121,43,.3)}
 .pin[aria-pressed="true"] .stem{background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.label{transition:none}}
 @media (forced-colors:active){.pin[aria-pressed="true"] .label{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}}`
 
 	const pageLoaded = new Promise((resolve) => {
@@ -145,7 +151,8 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 		}
 
 		// Moves each pin's dot to its point. With choose, it first shows each
-		// pin whose whole box fits in the element; a focused pin stays.
+		// pin whose whole box, plus room for its focus ring, fits in the
+		// element; a focused pin stays.
 		_place(points, choose) {
 			if (choose) {
 				const w = this.clientWidth
@@ -157,10 +164,10 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 					const {x, y} = points[i]
 					const [width, height] = sizes[i]
 					const fits =
-						x - width / 2 >= 0 &&
-						x + width / 2 <= w &&
-						y - height >= 0 &&
-						y <= h
+						x - width / 2 >= RING &&
+						x + width / 2 <= w - RING &&
+						y - height >= RING &&
+						y <= h - RING
 					pin.hidden = !fits && this._root.activeElement !== pin
 				})
 			}
@@ -190,6 +197,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 					mount: (canvas) => this._pinLayer.before(canvas),
 					place: (points, choose) => this._place(points, choose),
 					values: PINS.map((pin) => pin.value),
+					lost: () => this._stopLive(),
 				})
 				if (run !== this._run) return live.stop()
 				this._live = live
