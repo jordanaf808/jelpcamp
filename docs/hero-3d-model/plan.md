@@ -17,7 +17,7 @@ This plan covers the homepage hero from design mockup 1c: a live 3D campsite sce
 
 - Updated: 2026-11-11, after a review against the repo and the owner's answers. Approved. Building on `feat/hero-scene`, from `main` at `e0214e0`.
 - Source: Claude Design mockup "1c" (`Homepage Hero Options.dc.html`). Read from its published code. Not run in a browser.
-- Waiting on the owner: the still capture (step 5) and the rest of the step 7 checks.
+- Steps 1–6 are built and reviewed in two rounds. Waiting on the owner: the rest of the step 7 checks.
 - The owner's Mac clone has an untracked copy of this file at the same path. Move or delete it before pulling a commit that contains this file, or git refuses to pull.
 
 ## What 1c is
@@ -289,7 +289,8 @@ Open the PR with `[render preview]` in its title. The preview's build log shows 
 | Keyboard order and focus ring | Pass |
 | Motion is smooth on the owner's display | Pass |
 | Colors, lighting, framing and readability against the design | Pass |
-| Reduced motion on | No scene, as designed |
+| Reduced motion on | No scene, as designed (before step 5) |
+| Reduced motion on, after step 5 (2026-12-18) | The still and its pins look correct |
 
 Not reported yet: all five pins whole at 900, 1280 and 1920px; the dropdown setting the pin; Back; forced colors; touch scrolling; no three.js request at 390px or with reduced motion; the checks that need the still.
 
@@ -343,15 +344,15 @@ The PR opens after round 1 is triaged, as a draft: until step 5, reduced-motion 
 | The focus ring could be clipped at the element's edge | Fixed: 6px margin in the fit test |
 | The label's colour fade ran under reduced motion | Fixed |
 | The capture snippet read element internals that moved | Fixed: it builds its own scene |
-| The still leaves strips outside 1:1 to 3.67:1 | Recorded in step 5; open question below |
-| "Pick a spot in the scene" relies on seeing the scene (WCAG 1.3.3) | Open question below |
-| Intro contrast over the still | Same image as the live scene, which the owner passed; to recheck with reduced motion on |
+| The still leaves strips outside 1:1 to 3.67:1 | Accepted by the owner: no re-capture |
+| "Pick a spot in the scene" relies on seeing the scene (WCAG 1.3.3) | Kept by the owner: the design's wording |
+| Intro contrast over the still | Passed: the owner's check with reduced motion on |
 
 ## Open questions
 
-**Wider still coverage?** The still covers heroes from 1:1 to 3.67:1. A 3440px ultrawide window, or a hero taller than it is wide, shows bare strips to reduced-motion visitors and to everyone while the live scene loads. A re-capture with a wider range fixes it, at more bytes. Waiting on the owner.
+**Wider still coverage?** The still covers heroes from 1:1 to 3.67:1. A 3440px ultrawide window, or a hero taller than it is wide, shows bare strips to reduced-motion visitors and to everyone while the live scene loads. A re-capture with a wider range fixes it, at more bytes. **Decided 2026-12-18: no re-capture.** The strips are accepted.
 
-**The hint's wording.** "Pick a spot in the scene to set the activity" names something a screen reader user can't perceive (WCAG 1.3.3); the pins themselves are labelled buttons. A reviewer suggested "Pick an activity here or in the Activity field." Waiting on the owner.
+**The hint's wording.** "Pick a spot in the scene to set the activity" names something a screen reader user can't perceive (WCAG 1.3.3); the pins themselves are labelled buttons. A reviewer suggested "Pick an activity here or in the Activity field." **Decided 2026-12-18: keep the design's wording.** A known WCAG 1.3.3 gap.
 
 **A pause control (WCAG 2.2.2, Level A): decided, left out.** The live scene moves on its own for more than 5 seconds, beside the search form. 2.2.2 asks for a way on the page to pause it; the reduced-motion OS setting doesn't count. The owner chose not to add a control. This leaves a known Level A gap for visitors at 900px and wider without reduced motion. Reduced-motion visitors get no motion at all, so they are not affected.
 
