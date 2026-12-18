@@ -21,8 +21,25 @@
   <wandur-campsite
     class="landing-hero__scene"
     data-three-src="/vendor/three/three.module.js"
-    data-scene-src="/js/campsiteScene.mjs"
-  ></wandur-campsite>
+    data-scene-src="/js/campsiteLive.mjs"
+  >
+    <%# The still. Below 900px no source matches, so a phone loads only the
+        1x1 placeholder. %>
+    <picture class="landing-hero__still">
+      <source
+        media="(min-width: 900px)"
+        srcset="/images/hero-scene/hero-still-2560.webp 2560w, /images/hero-scene/hero-still-3840.webp 3840w"
+        sizes="min(153vw, 2570px)"
+      />
+      <img
+        src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+        alt=""
+        width="2560"
+        height="1673"
+        fetchpriority="high"
+      />
+    </picture>
+  </wandur-campsite>
   <%- include("../partials/searchForm") %>
 </header>
 <script src="/js/wandurCampsite.js" defer></script>

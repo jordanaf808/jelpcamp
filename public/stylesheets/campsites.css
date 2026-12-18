@@ -97,6 +97,20 @@
 	.landing-hero__scene {
 		position: absolute;
 		inset: 0;
+		container-type: size;
+	}
+
+	/* The still sits where the live camera puts the scene. For a hero w x h,
+	   S = min(w, 2.4h), and the point 70% across and 60% down is the image's
+	   (1.07S, 0.6S). frame() in campsiteScene.mjs is the source of these
+	   numbers; the plan's step 5 explains them. */
+	.landing-hero__still img {
+		--s: min(100cqw, 240cqh);
+		position: absolute;
+		left: calc(70cqw - 1.07 * var(--s));
+		top: calc(60cqh - 0.6 * var(--s));
+		width: calc(1.53 * var(--s));
+		height: var(--s);
 	}
 
 	/* The pins sit at fixed fractions of the hero's width (the scene fits
