@@ -137,6 +137,7 @@ Files, from the mockup's `project/wandur-campsite.js`. The names are camelCase, 
 | File | Kind | Does |
 | --- | --- | --- |
 | `public/js/wandurCampsite.js` | classic script | the element: pins, the motion gate, camera, render loop |
+| `public/js/campsiteLive.mjs` | ES module | WebGL, the camera and the render loop; imported only for the live scene |
 | `public/js/campsiteScene.mjs` | ES module | puts the scene together: lights, pin anchors, framing |
 | `public/js/campsiteLand.mjs` | ES module | ground, mountains, paths, pond, shared helpers |
 | `public/js/campsiteForest.mjs` | ES module | trees and rocks, from the seeded random sequence |
@@ -176,7 +177,7 @@ File: `public/js/heroSearch.js`, about 15 lines.
 `views/campsites/index.ejs`. The header becomes `landing-hero landing-hero--scene`. Its layers, in DOM order:
 
 1. topo texture at opacity 0.12 (the header's `::before`)
-2. `<wandur-campsite data-three-src="/vendor/three/three.module.js" data-scene-src="/js/campsiteScene.mjs">`, filling the header. Step 5 puts the still `<picture>` inside it.
+2. `<wandur-campsite data-three-src="/vendor/three/three.module.js" data-scene-src="/js/campsiteLive.mjs">`, filling the header. Step 5 puts the still `<picture>` inside it.
 3. dark left-side gradient (the header's `::after`), with `pointer-events: none` so pins under it stay clickable
 4. text block: eyebrow, headline, intro, and the "Pick a spot" hint. `pointer-events: none`, so clicks reach the scene. Trade-off: the headline can't be selected with the mouse.
 5. the existing `searchForm` partial, unchanged
@@ -212,15 +213,14 @@ The image covers u from -1.07 to 0.46 and v from -0.4 to 0.6, enough for every h
 
 **Bytes.** The capture makes two widths for `srcset`. The image may be the LCP element and loads at `fetchpriority="high"`, so record the sizes here before choosing.
 
-**Capture (owner, at `http://localhost:3335/campsites`).** With the live scene showing, paste this into the console. Chrome may ask to allow two downloads. Reload afterwards.
+**Capture (owner, at `http://localhost:3335/campsites`, in Chrome).** Paste this into the console. It imports three.js and the scene from the server and renders the frame with `campsiteLive.mjs`'s renderer settings, so it touches nothing in the page. Chrome may ask to allow two downloads.
 
 ```js
-
-(() => {
-  const el = document.querySelector('wandur-campsite')
-  if (!el?.hasAttribute('data-live')) return 'The live scene is not running.'
-  cancelAnimationFrame(el._frameId)
-  const {_world: world, _renderer: renderer, _cam: cam} = el
+(async () => {
+  const T = await import('/vendor/three/three.module.js')
+  const {buildScene} = await import('/js/campsiteScene.mjs')
+  const world = buildScene(T)
+  const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160)
   // At an aspect of 2.4 the framing gives its unit (width) and origin.
   world.frame(cam, 2400, 1000)
   const unit = cam.right - cam.left
@@ -232,7 +232,12 @@ The image covers u from -1.07 to 0.46 and v from -0.4 to 0.6, enough for every h
   })
   cam.updateProjectionMatrix()
   world.tick(0)
+  // The renderer settings of campsiteLive.mjs.
+  const renderer = new T.WebGLRenderer({antialias: true, alpha: true})
   renderer.setPixelRatio(1)
+  renderer.setClearColor(0x000000, 0)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFShadowMap
   for (const width of [2560, 3840]) {
     world.scene.traverse((o) => { if (o.isPoints) o.material.size = (2.2 * width) / 2560 })
     renderer.setSize(width, Math.round(width / 1.53), false)
@@ -245,17 +250,20 @@ The image covers u from -1.07 to 0.46 and v from -0.4 to 0.6, enough for every h
       console.log(a.download, Math.round(blob.size / 1024), 'KB')
     }, 'image/webp', 0.82)
   }
-  return 'Capturing. Reload the page after both files download.'
+  return 'Capturing: two downloads.'
 })()
 ```
 
 Put the two files in a new folder in the Mac's `v12/docs`, `hero-still/` (not `hero-3d-model/`). The container reads them from the docs mount and copies them into `public/images/hero-scene/`. If the scene changes, capture again.
 
-**Then the code:**
+**Built (2026-12-18).** The first capture is in `public/images/hero-scene/` (2560px: 106 KB, 3840px: 172 KB).
 
-- The shadow root gets a `<slot>`, or the `<picture>` placed inside `<wandur-campsite>` won't render once the element upgrades.
-- Pins stay shown in still mode, so a focused pin keeps focus when the live scene starts or stops.
-- Gate the hint on the pins being shown, not on `:defined`.
+- The view puts a `<picture>` inside `<wandur-campsite>`; the shadow root's `<slot>` shows it. Its `<source>` has `media="(min-width: 900px)"`, so a phone loads only the 1x1 placeholder.
+- The `<picture>` is the CSS size container, not the element: containment on the element would make a stacking context and trap the pins under the shade and text.
+- The element places the pins on the still from the (u, v) table. They are shown from the moment the element is defined, so the hint's `:defined` gate is correct.
+- The WebGL work moved into `campsiteLive.mjs`, imported only for the live scene. Losing the WebGL context, a failed import or no WebGL 2 all return to the still.
+
+**Coverage limits.** The capture covers heroes from 1:1 up to 3.67:1 (width over height). Outside that range the still leaves bare strips: at 3440x700, 610px on the left (under the shade) and 259px on the right; in a hero taller than it is wide, strips at the top and bottom. Live visitors don't see them once the scene loads. A wider capture range fixes it, at more bytes.
 
 ### 6. Tests
 
@@ -263,7 +271,7 @@ Two new tests:
 
 In `tests/heroScene.test.js`:
 
-- The homepage has `<wandur-campsite>` with `data-three-src` and `data-scene-src` paths on this site, and `wandurCampsite.js` and `heroSearch.js` load with `defer` from this site. Step 5 adds: the still `<picture>` has a `(min-width: 900px)` source.
+- The homepage has `<wandur-campsite>` with `data-three-src` and `data-scene-src` paths on this site, and `wandurCampsite.js` and `heroSearch.js` load with `defer` from this site. A third test: the still's `<source>` has `media="(min-width: 900px)"`, each still it lists is served as WebP, and the `<img>` falls back to a `data:` placeholder.
 - Every module the scene imports is served with a JavaScript content type. The test starts from the two URLs on the page and follows each `import`, so `three.core.js` and the scene modules are covered, and the URLs can't drift from what the server serves. In CI it also proves the `postinstall` build ran.
 
 The existing tests, `csp.test.js` and `inlineScripts.test.js` included, must pass without edits.
@@ -324,7 +332,26 @@ The author is Opus 5.5. Correctness goes to a different, stronger model because 
 
 The PR opens after round 1 is triaged, as a draft: until step 5, reduced-motion and no-WebGL visitors at 900px and up get an empty hero. Round 1's findings and how each was handled are in the PR description.
 
+**Round 2 (step 5), 2026-12-18.** Both reviewers found no high-severity bugs; the correctness reviewer confirmed the still and the pins match the live camera within 0.13px from 900x860 to 3840x1100.
+
+| Finding | Done |
+| --- | --- |
+| `container-type` on the element made a stacking context, trapping the pins under the shade and text | Fixed: the `<picture>` is the container |
+| A throw inside `start()` after mounting left the canvas and its WebGL context | Fixed: any failure after mounting cleans up |
+| A lost WebGL context left the still hidden under a blank canvas | Fixed: back to the still |
+| Pin tab order didn't follow their left-to-right order | Fixed |
+| The focus ring could be clipped at the element's edge | Fixed: 6px margin in the fit test |
+| The label's colour fade ran under reduced motion | Fixed |
+| The capture snippet read element internals that moved | Fixed: it builds its own scene |
+| The still leaves strips outside 1:1 to 3.67:1 | Recorded in step 5; open question below |
+| "Pick a spot in the scene" relies on seeing the scene (WCAG 1.3.3) | Open question below |
+| Intro contrast over the still | Same image as the live scene, which the owner passed; to recheck with reduced motion on |
+
 ## Open questions
+
+**Wider still coverage?** The still covers heroes from 1:1 to 3.67:1. A 3440px ultrawide window, or a hero taller than it is wide, shows bare strips to reduced-motion visitors and to everyone while the live scene loads. A re-capture with a wider range fixes it, at more bytes. Waiting on the owner.
+
+**The hint's wording.** "Pick a spot in the scene to set the activity" names something a screen reader user can't perceive (WCAG 1.3.3); the pins themselves are labelled buttons. A reviewer suggested "Pick an activity here or in the Activity field." Waiting on the owner.
 
 **A pause control (WCAG 2.2.2, Level A): decided, left out.** The live scene moves on its own for more than 5 seconds, beside the search form. 2.2.2 asks for a way on the page to pause it; the reduced-motion OS setting doesn't count. The owner chose not to add a control. This leaves a known Level A gap for visitors at 900px and wider without reduced motion. Reduced-motion visitors get no motion at all, so they are not affected.
 
