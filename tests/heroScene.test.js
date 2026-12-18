@@ -55,6 +55,25 @@ test('the homepage has the scene element, and loads its scripts from this site, 
 	}
 })
 
+// The still is what visitors see without the live scene, and until it loads.
+// A phone (below 900px) matches no source, so it never downloads the still.
+test('the scene holds a still, offered only from 900px, and each still is served', async () => {
+	const scene = html.match(/<wandur-campsite\b[\s\S]*?<\/wandur-campsite>/)
+	assert.ok(scene, 'the scene element should have children')
+	const source = scene[0].match(/<source\b[^>]*>/)?.[0] ?? ''
+	assert.match(source, /\bmedia="\(min-width: 900px\)"/)
+	const urls = [...source.matchAll(/(\/images\/[^\s",]+)\s+\d+w/g)].map(
+		([, url]) => url,
+	)
+	assert.notStrictEqual(urls.length, 0, 'the source should list stills')
+	for (const url of urls) {
+		const res = await request(app).get(url)
+		assert.strictEqual(res.status, 200, url)
+		assert.strictEqual(res.headers['content-type'], 'image/webp', url)
+	}
+	assert.match(scene[0], /<img\b[^>]*\bsrc="data:image\/gif;/)
+})
+
 // The element import()s these, so no <script> tag names them and
 // tests/csp.test.js never sees them. A module that 404s, or comes back with a
 // type the browser won't run, leaves the hero without its scene, silently.
