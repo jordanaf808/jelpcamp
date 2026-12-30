@@ -1,5 +1,4 @@
-const rateLimit = require('express-rate-limit')
-const {MemoryStore} = rateLimit
+const {rateLimit, MemoryStore} = require('express-rate-limit')
 
 // Rate limiters for the authentication endpoints.
 //
