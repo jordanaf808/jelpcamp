@@ -13,6 +13,7 @@ const request = require('supertest')
 const nock = require('nock')
 const setup = require('./setup')
 const facility = require('./fixtures/ridb-facility-233115-full.json')
+const list = require('./fixtures/ridb-facilities-list-full.json')
 
 const RIDB = 'https://ridb.recreation.gov'
 const PUBLIC_CDNS = ['https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com']
@@ -74,13 +75,19 @@ test('script-src allows no public CDN as a whole host', async () => {
 	)
 })
 
-// One page per set of script tags: landing.ejs has its own, /login gets the
-// footer's, and the campsite page adds headerBack's and its own.
-for (const path of ['/', '/login']) {
-	test(`every external script on ${path} is allowed by script-src`, async () => {
-		assertScriptsAllowed(await request(app).get(path))
-	})
-}
+// One page per set of script tags. The layout's own are all on this site, so
+// /login has none from elsewhere. /campsites adds Mapbox, and the campsite page
+// adds the Google map's and the Flickr embed.
+test('/login, with only the layout, loads no external script', async () => {
+	const res = await request(app).get('/login')
+	assert.strictEqual(res.status, 200)
+	assert.deepStrictEqual(externalScripts(res.text), [])
+})
+
+test('every external script on /campsites is allowed by script-src', async () => {
+	nock(RIDB).get('/api/v1/facilities').query(true).reply(200, list)
+	assertScriptsAllowed(await request(app).get('/campsites'))
+})
 
 test('every external script on a campsite page is allowed by script-src', async () => {
 	nock(RIDB)
@@ -106,4 +113,30 @@ test('the script check reads a src that has no scheme', async () => {
 		),
 		`the check found: ${externalScripts(res.text).join(', ')}`,
 	)
+})
+
+// The sources this app listed for Bootstrap, jQuery, Popper and Font Awesome:
+// four whole hosts, in one directive or another, and Popper's one file on
+// jsDelivr. No page loads them any more, so no directive names them. Another
+// file on jsDelivr or cdnjs, listed by its full URL as app.js says, is not one
+// of these.
+const REMOVED_SOURCES = [
+	'https://code.jquery.com',
+	'https://stackpath.bootstrapcdn.com',
+	'https://cdnjs.cloudflare.com',
+	'https://cdn.jsdelivr.net',
+	'https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js',
+]
+
+test('the CSP names none of the removed CDN sources, in any directive', async () => {
+	const res = await request(app).get('/login')
+	const named = res.headers['content-security-policy']
+		.split(';')
+		.flatMap((directive) => {
+			const [name, ...sources] = directive.trim().split(/\s+/)
+			return sources
+				.filter((source) => REMOVED_SOURCES.includes(source))
+				.map((source) => `${name} ${source}`)
+		})
+	assert.deepStrictEqual(named, [])
 })

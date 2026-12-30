@@ -12,11 +12,17 @@ module.exports = defineConfig([
 		plugins: {js},
 		extends: ['js/recommended'],
 		languageOptions: {sourceType: 'commonjs', globals: globals.node},
+		rules: {
+			// Not in js/recommended. Catches a name used above its definition, such
+			// as a const read before its line runs. The repo had no such use when
+			// this was switched on, so it guards new code and changes none.
+			'no-use-before-define': 'error',
+		},
 	},
 	{
 		// Browser scripts, loaded with <script src>. Not modules, so their
 		// top-level names are globals, and so are the libraries the views load
-		// from CDNs before them: Google Maps, Mapbox GL and jQuery.
+		// from CDNs before them: Google Maps and Mapbox GL.
 		files: ['public/js/**/*.js'],
 		languageOptions: {
 			sourceType: 'script',
@@ -24,7 +30,6 @@ module.exports = defineConfig([
 				...globals.browser,
 				google: 'readonly',
 				mapboxgl: 'readonly',
-				$: 'readonly',
 			},
 		},
 	},

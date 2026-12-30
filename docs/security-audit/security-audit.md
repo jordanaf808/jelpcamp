@@ -69,7 +69,7 @@ Methodology and command reference: `Dev/Notes/Security/node-dependency-audit-pla
 >
 > **Part 3 is done.** The app split (PR #17), the test harness (PR #18) and CI (PR #22)
 > have all landed. Every pull request and every push to `main` now runs `npm ci`, a
-> format check, ESLint, **59 tests** and `npm audit --audit-level=high`, and a ruleset
+> format check, ESLint, **60 tests** and `npm audit --audit-level=high`, and a ruleset
 > makes the `test` check required before anything merges into `main`. Dependabot alerts, grouped version
 > updates (PR #24) and security updates are all on. **CI does not gate deploys.**
 > Render's auto-deploy has been off since 2026-09-14. Every deploy is started by hand
@@ -678,7 +678,7 @@ still not be in effect. `saveUninitialized: false` was set the whole time. And
 one user's data needs answered.
 
 Four further bugs from the same reading are not security findings and are filed as
-GitHub issues #68 to #71. #69, #70 and #71 are fixed (#79, #80, #78). #68 is open.
+GitHub issues #68 to #71. All four are fixed: #71 (#78), #69 (#79), #70 (#80) and #68 (#88).
 
 ### 🟡 The error page echoed the URL, and the CSP allowed two whole CDNs (found and fixed 2026-10-07 to 2026-10-10)
 
@@ -1448,6 +1448,10 @@ Since 2026-10-05:
 
 - **Per-app session secrets and Atlas users are deferred** (owner, 2026-10-15: "defer
   until further notice"). See "Secret reuse across projects" in Part 2.
+- **`server.js` connects to the database before it requires `app.js`** (#88). `app.js`
+  builds the session store as it loads, and connect-mongo leaves a failed connection
+  unhandled. Requiring `app.js` first would bring back the raw crash on a bad
+  `MONGO_URI`.
 - **A failed campsite write deletes the new comment. There is no transaction** (#80).
   MongoDB runs transactions only on a replica set, and the test database is a
   standalone `mongod`.
@@ -1455,6 +1459,14 @@ Since 2026-10-05:
   the repo read it. (#85)
 - **The campsite page uses the footer's jQuery and Bootstrap**, like every other page.
   (#84)
+- **The four `script-src` hosts stay whole hosts** (owner, 2026-10-27). Two could be
+  pinned to the one file the views load: `api.mapbox.com` to
+  `/mapbox-gl-js/v3.30.0/mapbox-gl.js` (header.ejs) and `embedr.flickr.com` to
+  `/assets/client-code.js` (campsite page). That would make every Mapbox version
+  bump a second edit, for a small gain. `maps.googleapis.com` and
+  `widgets.flickr.com` cannot be pinned without seeing what the Google loader and the
+  Flickr embed fetch next, and a wrong pin fails silently: the page renders and the
+  map or embed never runs.
 - **The Flickr hosts stay in `script-src`** (owner, 2026-10-09). The photo gallery on the
   campsite page uses Flickr's embed script.
 - **The browser check of #82 was skipped for now** (owner, 2026-10-09: "if I see
@@ -1570,17 +1582,31 @@ and dotenv fills any variable that is not already set — so forgetting to set
 | `favorites.test.js`: adding or removing a campsite that does not exist is a 404 | #79 — two tests; `orFail` used to throw a `const` declared below it |
 | `comments.test.js`: a comment for a campsite with no record is refused, and nothing is saved | #80 — counts the comments, not only the status |
 | `comments.test.js`: a comment is not left behind when the campsite write fails | #80 — a `comments` field stored as one id makes MongoDB refuse the `$push` |
+| `startup.test.js`: `server.js` exits with one clear line, without listening, when the database is unreachable | #88 — runs `server.js` in a child process, against a loopback port nothing listens on |
 
-59 tests as of #80.
+60 tests as of #88. The suite is 156 tests as of 2026-10-27. The table stops at #88; the
+tests the redesign added after it are not listed here.
 
-**Not covered:** editing a comment; `checkCommentOwnership` rejecting a
-user who does not own the comment; search and the index page when RIDB answers; register
-error paths; the CSP's directives other than `script-src`; cookie flags; any browser
-code. **Never checked:** that #34's four new tests fail without their fixes.
+**Not covered**, checked against the tests on 2026-10-27:
 
-`campsiteShow.test.js` still gives three of its tests a 10-second timeout, with a
-comment that says the route sends no response. #78 removed that reason, so the comment
-is out of date.
+- Updating a comment (`PUT`). The edit page is tested only for its markup
+  (`accountPages.test.js`) and its logged-out redirect (`redirects.test.js`).
+- `checkCommentOwnership` rejecting a user who does not own the comment, for the edit
+  page, the update and the delete. Only deleting an owned comment is tested. Favorites
+  do have other-user tests (`favorites.test.js`).
+- `POST /register` when the username is taken, and when `User.register` fails some other
+  way and the error goes to `next(err)`. A rejected registration (Joi validation) is
+  tested in `flash.test.js`.
+- The CSP's directives other than `script-src`.
+- Cookie flags (`HttpOnly`, `Secure`, `SameSite`). Only the absence of a session cookie
+  for a visitor who is not logged in is tested.
+- Any browser code. `mapContract.test.js` pins the data the map scripts read, but
+  nothing runs `gmap.js`, `map.js`, `gallery.js`, `nav.js` or `flash.js`.
+
+**Covered since the list was written:** search and the index page when RIDB answers
+(`campsiteList.test.js`, `campsitesPage.test.js`).
+
+**Never checked:** that #34's four new tests fail without their fixes.
 
 ---
 
@@ -1598,15 +1624,14 @@ Since 2026-10-05:
   Nobody has tried to load an unlisted script from the browser console.
 - **Whether the error page before #81 could run a script.** CI showed the markup came
   back as `text/html`. It was not tried in a browser.
-- **The landing page without Modernizr.** A search of the repo found nothing that uses
-  it. A look at the deployed page is not recorded.
 - **What RIDB answers for an id it does not know.** Either way this app answers with a
   500, not a 404.
-- **`RateLimit-Remaining` on the live `/login` after #77**, which bumped `proxy-addr`,
-  the package that works out `req.ip`.
-- **The other hosts in `script-src`** are whole hosts and were not reviewed:
-  `code.jquery.com`, `stackpath.bootstrapcdn.com`, `api.mapbox.com`,
-  `maps.googleapis.com` and the two Flickr hosts.
+- **The four hosts in `script-src`** are whole hosts: `api.mapbox.com`,
+  `maps.googleapis.com`, `embedr.flickr.com` and `widgets.flickr.com`. They
+  were reviewed on 2026-10-27 and kept (see Decisions). The jQuery and Bootstrap hosts
+  that used to be on this list went with the redesign. Which scripts Google's
+  loader and the Flickr embed fetch after the first one was **not observed**: no one
+  has loaded the campsite page with DevTools open and read the requests.
 - **Dead code:** the `if (!madeCampsite)` branch in the campsite page's route cannot
   run. `Campsite.create` returns a document or throws.
 
@@ -1636,10 +1661,11 @@ Earlier, and still true:
 - **`min-release-age=7` and `npm ci`.** Whether `npm ci` enforces the age gate or skips
   it because it installs straight from the lockfile was **not checked**. #42, which
   raised the question, merged 2026-09-22 without answering it.
-- **Error cases in `POST /register` are untested.** The suite exercises registration
-  that succeeds. A duplicate username (`UserExistsError`) re-rendering the form is
-  inferred from the code, not run. Since #43 there is a second untested path: any other
-  error going to `next(err)`.
+- **Two error cases in `POST /register` are untested.** The suite exercises registration
+  that succeeds, and a rejected one (Joi validation, `flash.test.js`). A duplicate
+  username (`UserExistsError`) re-rendering the form is inferred from the code, not
+  run. Since #43 there is a second untested path: any other error going to
+  `next(err)`.
 - **A restored cache can hide a regression of #30.** The postinstall checks
   `~/.cache/mongodb-binaries` before downloading, so while a restored cache holds the
   right binary, deleting the `config` block changes nothing visible — no download, no
