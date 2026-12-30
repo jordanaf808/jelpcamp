@@ -7,6 +7,8 @@ const globals = require('globals')
 module.exports = defineConfig([
 	// Google's Maps loader, kept exactly as Google publishes it.
 	globalIgnores(['public/js/gmapLoader.js']),
+	// An exported design bundle, kept exactly as the design tool wrote it.
+	globalIgnores(['docs/wandur-design-modernization/']),
 	{
 		files: ['**/*.js'],
 		plugins: {js},
