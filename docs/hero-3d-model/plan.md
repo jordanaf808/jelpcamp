@@ -1,6 +1,6 @@
 # Hero 3D model: implementation plan
 
-This plan covers the homepage hero from design mockup 1c: a live 3D campsite scene whose pins set the activity search. Steps 1–4 and 6 are built and reviewed. Step 5 (the still render) is started: the live scene passed the owner's first browser check. This file records the decisions, the problems that shaped them, the steps, and what is still open.
+This plan covers the homepage hero from design mockup 1c: a live 3D campsite scene whose pins set the activity search. The hero is live: #119 merged and deployed on 2026-12-31. This file records the decisions, the problems that shaped them, the steps, and what is still open.
 
 - [Hero 3D model: implementation plan](#hero-3d-model-implementation-plan)
   - [Status](#status)
@@ -17,7 +17,7 @@ This plan covers the homepage hero from design mockup 1c: a live 3D campsite sce
 
 - Updated: 2026-11-11, after a review against the repo and the owner's answers. Approved. Building on `feat/hero-scene`, from `main` at `e0214e0`.
 - Source: Claude Design mockup "1c" (`Homepage Hero Options.dc.html`). Read from its published code. Not run in a browser.
-- Steps 1–7 are done, except the mobile speed comparison, which the owner deferred on 2026-12-31. See step 7.
+- Steps 1–7 are done, including the mobile speed comparison. See step 7.
 - The owner's Mac clone has an untracked copy of this file at the same path. Move or delete it before pulling a commit that contains this file, or git refuses to pull.
 
 ## What 1c is
@@ -301,7 +301,19 @@ Open the PR with `[render preview]` in its title. The preview's build log shows 
 | 1280px | 0.8 s | 1.7 s | 0 | Not recorded | 2,550 kB |
 | 390px | 3.2 s | 9 s | 0 | 80 ms | 532 kB |
 
-The 390px row appears to come from Lighthouse, which simulates a slow phone. Do not compare it with the baseline, which came from DevTools. Speed work is deferred. To compare fairly, run Lighthouse mobile on the live site before and after the deploy.
+The 390px row appears to come from Lighthouse, which simulates a slow phone. Do not compare it with the baseline, which came from DevTools. The live-site table below is the fair comparison.
+
+**Lighthouse on the live site, before and after #119 was deployed, one run each:**
+
+| Run | FCP | LCP | CLS | Total Blocking Time | JS transferred |
+| --- | --- | --- | --- | --- | --- |
+| Mobile, before | 3 s | 9.6 s | 0 | 130 ms | 508 kB |
+| Mobile, after | 3.1 s | 8.7 s | 0 | 110 ms | 512 kB |
+| Desktop, after | 0.9 s | 1.7 s | 0 | 0 ms | 727 kB |
+
+- The hero did not make mobile slower. Its JavaScript grew by 4 kB, so the phone run did not download three.js.
+- Desktop downloads 215 kB more JavaScript than mobile, about the compressed size of three.js and the scene modules. There is no desktop run from before the deploy.
+- The slow mobile LCP was there before the hero. The owner identified the LCP element as `header.landing-hero.camo`. Fixing it is separate work.
 
 The container serves the branch on port 3335. The Mac clone doesn't need the branch.
 
