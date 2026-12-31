@@ -1,0 +1,175 @@
+/* ============================================================
+   Jordan A.F. — Design System
+   colors_and_type.css
+   Editorial e-commerce lookbook for a Shopify / JS-TS developer.
+   Source of truth: portfolio-site/src/styles/global.css (@theme)
+   Fonts are Google-Fonts-served — import in <head>:
+   https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Work+Sans:wght@400;500&family=Space+Grotesk:wght@400;500&display=swap
+   ============================================================ */
+
+:root {
+  /* ---------- Brand palette (8 tokens, exactly as shipped) ---------- */
+  --color-primary: #111111;                 /* Charcoal — borders, primary text, solid buttons */
+  --color-background: #f4f4f0;               /* Alabaster off-white — main canvas / LeftPanel */
+  --color-surface: #ffffff;                  /* Crisp white — right panel, cards, drawer */
+  --color-text: #222222;                     /* Near-black — body copy */
+  --color-muted: #888888;                    /* Stone grey — metadata, labels, tags */
+  --color-accent-taupe: #c8b6a6;             /* Muted taupe — hover wash, row highlight, ::selection */
+  --color-surface-container-high: #efefeb;   /* Active-page bento highlight */
+  --color-surface-container-low: #f9f9f7;    /* Subtle container variant */
+
+  /* Status dots (Tailwind defaults used in build) */
+  --color-status-active: #eab308;            /* yellow-400 — ACTIVE */
+  --color-status-complete: #22c55e;          /* green-500 — COMPLETE / availability */
+  --color-status-archived: #9ca3af;          /* gray-400 — ARCHIVED */
+  --color-error: #dc2626;                    /* red-600 — inline form errors */
+
+  /* Card-header hover tint (ProjectCard) */
+  --color-card-hover: #e7dfd6;
+
+  /* ---------- Semantic foreground aliases ---------- */
+  --fg1: var(--color-text);                  /* primary body */
+  --fg2: var(--color-muted);                 /* secondary / metadata */
+  --fg-inverse: var(--color-surface);        /* text on charcoal */
+  --line: var(--color-primary);              /* every 1px divider is charcoal */
+
+  /* ---------- Font families ---------- */
+  --font-display: 'Newsreader', Georgia, serif;       /* editorial serif, often italic */
+  --font-body: 'Work Sans', system-ui, sans-serif;    /* body copy */
+  --font-mono: 'Space Grotesk', ui-monospace, monospace; /* uppercase labels, buttons */
+
+  /* ---------- Type scale (px, from DESIGN.md) ---------- */
+  --text-display-lg: 48px;   /* hero h1 — Newsreader, project detail */
+  --text-display-brand: 40px;/* LeftPanel brand wordmark */
+  --text-display-md: 32px;   /* section / card titles (text-3xl ≈ 30px → 32) */
+  --text-heading: 24px;      /* smaller serif headings */
+  --text-body-lg: 18px;      /* large body */
+  --text-body: 16px;         /* default body */
+  --text-body-sm: 15px;      /* base html size */
+  --text-label: 12px;        /* mono labels + buttons */
+
+  /* ---------- Letter-spacing for mono ---------- */
+  --tracking-label: 0.1em;   /* labels, tags, table cells */
+  --tracking-button: 0.15em; /* buttons, taglines, CTAs */
+
+  /* ---------- Radius — ZERO everywhere (intentional) ---------- */
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-full: 0;
+
+  /* ---------- Borders ---------- */
+  --border-hairline: 1px solid var(--color-primary);
+
+  /* ---------- Shadows — hard, offset, mostly un-blurred ---------- */
+  --shadow-hard: 8px 8px 0 0 rgba(17, 17, 17, 0.1);          /* both axes, cards */
+  --shadow-hard-soft: 8px 8px 0 0 rgba(17, 17, 17, 0.05);    /* cart line-item */
+  --shadow-canvas: 8px 0 0 0 rgba(17, 17, 17, 0.1);          /* right-panel left edge */
+  --shadow-drawer: -8px 0 24px -4px rgba(17, 17, 17, 0.18);  /* cart drawer (blurred, floats) */
+
+  /* ---------- Spacing ---------- */
+  --space-stack-sm: 12px;
+  --space-stack-md: 24px;
+  --space-stack-lg: 48px;
+  --space-container: 24px;   /* ranges 24–48px per surface */
+  --space-container-lg: 48px;
+  --bento-gap: 0px;          /* bento cells share borders — no gap */
+
+  /* ---------- Motion ---------- */
+  --ease: ease;
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-slow: 400ms;         /* grayscale → color, marquee fades, hover washes */
+}
+
+/* ============================================================
+   SEMANTIC TYPE CLASSES
+   ============================================================ */
+
+.ds-display-lg {
+  font-family: var(--font-display);
+  font-size: var(--text-display-lg);
+  font-weight: 400;
+  line-height: 1.0;
+  color: var(--color-text);
+}
+
+.ds-display-brand {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-display-brand);
+  font-weight: 400;
+  line-height: 1.25;            /* 50px on 40px */
+  color: var(--color-text);
+}
+
+.ds-display-md {
+  font-family: var(--font-display);
+  font-size: var(--text-display-md);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.ds-display-italic {            /* section headers: "Selected Work", "Archive" */
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-display-md);
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.ds-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.ds-body-muted {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.ds-label {                     /* mono uppercase label */
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.ds-button-text {               /* mono uppercase button / CTA / tagline */
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   GLOBAL TREATMENTS (lifted from global.css)
+   ============================================================ */
+
+::selection {
+  background-color: var(--color-accent-taupe);
+}
+
+.grayscale-hover {
+  filter: grayscale(100%);
+  transition: filter var(--dur-slow) var(--ease);
+}
+.grayscale-hover:hover {
+  filter: grayscale(0%);
+}
+
+.hard-shadow { box-shadow: var(--shadow-hard); }
+.hard-shadow-canvas { box-shadow: var(--shadow-canvas); }

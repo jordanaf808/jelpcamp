@@ -9,6 +9,8 @@ module.exports = defineConfig([
 	// minified into public/vendor/ by the postinstall script: ES modules, which
 	// the browser-script rules below would refuse to parse.
 	globalIgnores(['public/js/gmapLoader.js', 'public/vendor/']),
+	// An exported design bundle, kept exactly as the design tool wrote it.
+	globalIgnores(['docs/wandur-design-modernization/']),
 	{
 		files: ['**/*.{js,mjs}'],
 		plugins: {js},

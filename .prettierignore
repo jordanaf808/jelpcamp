@@ -23,3 +23,6 @@ public/vendor/
 
 # Claude Code's local settings: machine-specific, not formatted.
 .claude/
+
+# An exported design bundle, kept exactly as the design tool wrote it.
+docs/wandur-design-modernization/

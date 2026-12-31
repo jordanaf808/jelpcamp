@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0b0d08;font-family:Barlow,sans-serif;color:#e9e7da}a{color:#e8792b;text-decoration:none}a:hover{color:#f39a55}select,input,textarea,button{font:inherit;color:inherit}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(255,255,255,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#e9e7da;color:#0b0d08;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#e9e7da}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(255,255,255,.12);color:#e9e7da;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.3 system-ui,sans-serif;color:rgba(255,255,255,.6)}.dv-card{max-width:100%;border:1px solid rgba(255,255,255,.1);border-radius:8px;overflow:hidden}.dv-opt:target .dv-oid{background:#e8792b;color:#0b0d08}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(255,255,255,.5)}.dv-notes{max-width:760px;font:13px/1.6 system-ui,sans-serif;color:rgba(255,255,255,.65);margin:0 0 24px}</style>
+</helmet>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">WANDUR redesign — dark woodland, two camo pattern styles</span></div>
+<p class="dv-notes">Landing page is now /campsites. Same layout in each option; only the camo pattern changes: <a class="dv-oid" href="#1b">1b</a> organic (classic woodland blobs), <a class="dv-oid" href="#1c">1c</a> contour (camo built from terraced topo bands). A faint generated topo map sits behind every page. The detail page <a class="dv-oid" href="#1d">1d</a> and favorites page <a class="dv-oid" href="#1e">1e</a> follow the "Camo style" tweak. Photos and the map are placeholders; the real build would use RIDB media and Mapbox dark.</p>
+<div class="dv-opts">
+
+<sc-for list="{{ variants }}" as="v" hint-placeholder-count="3">
+<div class="dv-opt" id="{{ v.id }}">
+<div class="dv-olabel"><a class="dv-oid" href="#{{ v.id }}">{{ v.id }}</a>Campsites landing — {{ v.label }}</div>
+<div class="dv-card" style="width:1280px;position:relative;background:#101309">
+<div style="position:absolute;inset:0;background-image:{{ topoBg }};background-size:1400px 900px;opacity:{{ topoOpacity }};pointer-events:none"></div>
+<div style="position:relative">
+
+<nav style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(201,212,160,.14);background:rgba(16,19,9,.92)">
+<div style="display:flex;align-items:baseline;gap:14px"><span style="font:700 26px/1 'Barlow Condensed';letter-spacing:.14em">WANDUR</span><span style="font:400 11px 'JetBrains Mono';color:#a3a58c;letter-spacing:.08em">PUBLIC LANDS FINDER</span></div>
+<div style="display:flex;align-items:center;gap:28px;font:500 14px Barlow"><a href="#" style="color:#e9e7da">Campsites</a><a href="#" style="color:#a3a58c">Login</a><a href="#" style="background:#e8792b;color:#12150e;padding:9px 18px;font:600 14px Barlow">Register</a></div>
+</nav>
+
+<header style="position:relative;background-image:{{ v.camoBg }};background-size:1400px 900px;image-rendering:{{ v.rendering }};border-bottom:1px solid rgba(201,212,160,.14)">
+<div style="padding:88px 40px 40px;display:flex;flex-direction:column;gap:20px">
+<span style="font:500 12px 'JetBrains Mono';letter-spacing:.14em;color:#c9d4a0">WELCOME TO WANDUR.</span>
+<h1 style="margin:0;font:700 104px/.9 'Barlow Condensed';text-transform:uppercase;letter-spacing:.01em;max-width:900px">Find a new adventure.</h1>
+<p style="margin:0;max-width:600px;font:400 18px/1.55 Barlow;color:#d6d4c4;text-wrap:pretty">Use the Keyword, Activity, and/or State option to help you find the right adventure, or select a facility from the map below! Sign up to save your favorites and share your comments!</p>
+</div>
+<form style="margin:16px 40px 0;transform:translateY(40px);display:grid;grid-template-columns:1.6fr 1.2fr 1.1fr .8fr auto;background:#181c12;border:1px solid rgba(201,212,160,.22);box-shadow:0 24px 60px rgba(0,0,0,.45)">
+<label style="display:flex;flex-direction:column;gap:6px;padding:14px 20px;border-right:1px solid rgba(201,212,160,.14)"><span style="font:500 10px 'JetBrains Mono';letter-spacing:.12em;color:#a3a58c">KEYWORD</span><input placeholder="Keyword Search" style="background:transparent;border:0;outline:0;font:500 17px Barlow;padding:0"></label>
+<label style="display:flex;flex-direction:column;gap:6px;padding:14px 20px;border-right:1px solid rgba(201,212,160,.14)"><span style="font:500 10px 'JetBrains Mono';letter-spacing:.12em;color:#a3a58c">ACTIVITY</span><select style="appearance:none;background:transparent;border:0;outline:0;font:500 17px Barlow;padding:0"><option>Select Activity</option><option>Backpacking</option><option>Camping</option><option>Climbing</option><option>Fishing</option><option>Hiking</option></select></label>
+<label style="display:flex;flex-direction:column;gap:6px;padding:14px 20px;border-right:1px solid rgba(201,212,160,.14)"><span style="font:500 10px 'JetBrains Mono';letter-spacing:.12em;color:#a3a58c">STATE</span><select style="appearance:none;background:transparent;border:0;outline:0;font:500 17px Barlow;padding:0"><option>Select State</option><option>California</option><option>Montana</option><option>Utah</option><option>Washington</option></select></label>
+<label style="display:flex;flex-direction:column;gap:6px;padding:14px 20px;border-right:1px solid rgba(201,212,160,.14)"><span style="font:500 10px 'JetBrains Mono';letter-spacing:.12em;color:#a3a58c">LIMIT</span><select style="appearance:none;background:transparent;border:0;outline:0;font:500 17px Barlow;padding:0"><option>25 results</option><option>10 results</option><option>50 results</option></select></label>
+<button type="button" style="border:0;background:#e8792b;color:#12150e;padding:0 32px;font:700 17px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;cursor:pointer" style-hover="background:#f08a40">Search Recreation.gov →</button>
+</form>
+</header>
+
+<div style="padding:72px 40px 0;display:flex;justify-content:space-between;align-items:center;font:400 12px 'JetBrains Mono';color:#a3a58c;letter-spacing:.06em">
+<span>TEST LOGIN — USER: <span style="color:#e9e7da">elmer</span> | PASSWORD: <span style="color:#e9e7da">fudd</span></span>
+<span>SOURCE: RECREATION INFORMATION DATABASE (R.I.D.B.)</span>
+</div>
+
+<section style="margin:20px 40px 0;position:relative;height:460px;background:#0c0f08;border:1px solid rgba(201,212,160,.2);overflow:hidden">
+<div style="position:absolute;inset:0;background-image:{{ topoBg }};background-size:1400px 900px;opacity:.28"></div>
+<sc-for list="{{ clusters }}" as="c" hint-placeholder-count="0">
+<div style="position:absolute;left:{{ c.x }};top:{{ c.y }};width:{{ c.s }};height:{{ c.s }};transform:translate(-50%,-50%);border-radius:50%;background:{{ c.bg }};border:2px solid #0c0f08;box-shadow:0 0 0 1px {{ c.ring }};display:flex;align-items:center;justify-content:center;font:500 12px 'JetBrains Mono';color:#0c0f08">{{ c.n }}</div>
+</sc-for>
+<div style="position:absolute;left:245px;top:78px;width:250px;background:#181c12;border:1px solid rgba(201,212,160,.28);padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.5)">
+<span style="font:600 18px/1.1 'Barlow Condensed';text-transform:uppercase">Many Glacier Campground</span>
+<span style="font:400 11px 'JetBrains Mono';color:#a3a58c">CAMPGROUND · 48.80°N 113.67°W</span>
+<a href="#" style="font:600 13px Barlow">More information →</a>
+</div>
+<div style="position:absolute;left:16px;top:16px;display:flex;gap:8px;font:500 11px 'JetBrains Mono';letter-spacing:.06em">
+<span style="background:#181c12;border:1px solid rgba(201,212,160,.22);padding:7px 10px">MAP · 25 FACILITIES</span>
+</div>
+<div style="position:absolute;right:16px;top:16px;display:flex;flex-direction:column;border:1px solid rgba(201,212,160,.22);background:#181c12;font:500 16px 'JetBrains Mono'"><span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(201,212,160,.22)">+</span><span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center">−</span></div>
+<div style="position:absolute;left:16px;bottom:16px;display:flex;gap:16px;background:#181c12;border:1px solid rgba(201,212,160,.22);padding:8px 12px;font:400 11px 'JetBrains Mono';color:#a3a58c">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#c9d4a0"></span>FACILITY</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#8a9a4b"></span>2–9</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#e8792b"></span>10+</span>
+</div>
+</section>
+
+<div style="padding:64px 40px 24px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid rgba(201,212,160,.14);margin:0 40px;padding-left:0;padding-right:0">
+<h2 style="margin:0;font:700 44px/1 'Barlow Condensed';text-transform:uppercase">Latest facilities</h2>
+<span style="font:400 12px 'JetBrains Mono';color:#a3a58c;letter-spacing:.06em">HIKING · SORTED BY DATE · 25 RESULTS</span>
+</div>
+
+<div style="padding:28px 40px 64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<sc-for list="{{ facilities }}" as="f" hint-placeholder-count="6">
+<a href="#" style="display:flex;flex-direction:column;background:#161a10;border:1px solid rgba(201,212,160,.14);color:#e9e7da;transition:border-color .25s, transform .25s" style-hover="border-color:#e8792b;transform:translateY(-3px)">
+<div style="aspect-ratio:16/10;position:relative;background:#1b2014 repeating-linear-gradient(135deg,rgba(201,212,160,.05) 0 1px,transparent 1px 12px);display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(201,212,160,.14)">
+<span style="font:400 11px 'JetBrains Mono';color:#6f735c;letter-spacing:.1em">FACILITY PHOTO</span>
+<span style="position:absolute;left:12px;top:12px;background:#101309;border:1px solid rgba(201,212,160,.25);padding:4px 8px;font:500 10px 'JetBrains Mono';letter-spacing:.1em;color:#c9d4a0">{{ f.type }}</span>
+<span style="position:absolute;right:12px;top:12px;background:#101309;padding:4px 8px;font:500 10px 'JetBrains Mono';letter-spacing:.1em">{{ f.state }}</span>
+</div>
+<div style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1">
+<span style="font:400 11px 'JetBrains Mono';color:#a3a58c;letter-spacing:.04em">{{ f.area }}</span>
+<h3 style="margin:0;font:700 26px/1.02 'Barlow Condensed';text-transform:uppercase">{{ f.name }}</h3>
+<p style="margin:0;font:400 15px/1.5 Barlow;color:#c4c2b1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">{{ f.desc }}</p>
+<span style="margin-top:auto;padding-top:8px;font:600 14px Barlow;color:#e8792b">More information →</span>
+</div>
+</a>
+</sc-for>
+</div>
+
+<footer style="background-image:{{ v.camoBg }};background-size:1400px 900px;image-rendering:{{ v.rendering }};border-top:1px solid rgba(201,212,160,.14)">
+<div style="padding:28px 40px;display:flex;justify-content:space-between;align-items:center;background:rgba(12,15,8,.55)">
+<span style="font:700 22px 'Barlow Condensed';letter-spacing:.14em">WANDUR</span>
+<span style="font:400 11px 'JetBrains Mono';color:#c4c2b1;letter-spacing:.06em">FACILITY DATA FROM RECREATION.GOV · MAPS BY MAPBOX</span>
+</div>
+</footer>
+
+</div>
+</div>
+</div>
+</sc-for>
+
+<div class="dv-opt" id="1d">
+<div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>Campsite detail — /campsites/show/:id ({{ cur.label }})</div>
+<div class="dv-card" style="width:1280px;position:relative;background:#101309">
+<div style="position:absolute;inset:0;background-image:{{ topoBg }};background-size:1400px 900px;opacity:{{ topoOpacity }};pointer-events:none"></div>
+<div style="position:relative">
+<nav style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(201,212,160,.14);background:rgba(16,19,9,.92)">
+<div style="display:flex;align-items:baseline;gap:14px"><span style="font:700 26px/1 'Barlow Condensed';letter-spacing:.14em">WANDUR</span><span style="font:400 11px 'JetBrains Mono';color:#a3a58c;letter-spacing:.08em">PUBLIC LANDS FINDER</span></div>
+<div style="display:flex;align-items:center;gap:28px;font:500 14px Barlow"><a href="#" style="color:#a3a58c">Campsites</a><a href="#" style="color:#e9e7da">elmer's favorites</a><a href="#" style="color:#a3a58c">Logout</a></div>
+</nav>
+
+<header style="background-image:{{ cur.camoBg }};background-size:1400px 900px;image-rendering:{{ cur.rendering }};border-bottom:1px solid rgba(201,212,160,.14)">
+<div style="padding:28px 40px 40px;display:flex;flex-direction:column;gap:22px">
+<a href="#" style="font:500 12px 'JetBrains Mono';letter-spacing:.1em;color:#c9d4a0">← BACK TO CAMPSITES</a>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:8px;font:500 10px 'JetBrains Mono';letter-spacing:.1em"><span style="background:#101309;border:1px solid rgba(201,212,160,.25);padding:4px 8px;color:#c9d4a0">CAMPGROUND</span><span style="background:#101309;padding:4px 8px">MT</span></div>
+<h1 style="margin:0;font:700 84px/.92 'Barlow Condensed';text-transform:uppercase">Many Glacier Campground</h1>
+<span style="font:400 17px Barlow;color:#d6d4c4">Located in <span style="color:#e9e7da;font-weight:600">Glacier National Park</span></span>
+</div>
+<div style="display:flex;gap:10px;flex:none">
+<button type="button" style="border:0;background:#e8792b;color:#12150e;padding:14px 24px;font:700 16px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;cursor:pointer">+ Add favorite</button>
+<a href="#comments" style="border:1px solid rgba(201,212,160,.4);background:#101309;color:#e9e7da;padding:13px 22px;font:700 16px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase">Comments (3)</a>
+</div>
+</div>
+</div>
+</header>
+
+<div style="padding:32px 40px 0;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:200px 200px;gap:12px">
+<div style="grid-row:span 2;position:relative;background:#1b2014 repeating-linear-gradient(135deg,rgba(201,212,160,.05) 0 1px,transparent 1px 12px);border:1px solid rgba(201,212,160,.14);display:flex;align-items:center;justify-content:center">
+<span style="font:400 11px 'JetBrains Mono';color:#6f735c;letter-spacing:.1em">RIDB MEDIA — PRIMARY PHOTO</span>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;background:rgba(12,15,8,.8)">
+<span style="font:500 15px Barlow">Swiftcurrent Lake at dawn</span>
+<div style="display:flex;gap:16px;font:500 12px 'JetBrains Mono'"><span style="color:#a3a58c">← PREV</span><span>01 / 05</span><span>NEXT →</span></div>
+</div>
+</div>
+<div style="background:#1b2014 repeating-linear-gradient(135deg,rgba(201,212,160,.05) 0 1px,transparent 1px 12px);border:1px solid rgba(201,212,160,.14);display:flex;align-items:center;justify-content:center"><span style="font:400 11px 'JetBrains Mono';color:#6f735c;letter-spacing:.1em">PHOTO 02</span></div>
+<div style="position:relative;background:#1b2014 repeating-linear-gradient(135deg,rgba(201,212,160,.05) 0 1px,transparent 1px 12px);border:1px solid rgba(201,212,160,.14);display:flex;align-items:center;justify-content:center"><span style="font:400 11px 'JetBrains Mono';color:#6f735c;letter-spacing:.1em">PHOTO 03</span><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(12,15,8,.6);font:600 15px Barlow">+3 more</span></div>
+</div>
+
+<div style="padding:48px 40px 72px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:40px">
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding-top:20px;border-top:1px solid rgba(201,212,160,.14)">
+<span style="font:500 11px 'JetBrains Mono';letter-spacing:.12em;color:#c9d4a0;padding-top:4px">{{ s.label }}</span>
+<p style="margin:0;font:400 17px/1.65 Barlow;color:#d6d4c4;text-wrap:pretty">{{ s.text }}</p>
+</div>
+</sc-for>
+
+<div id="comments" style="display:flex;flex-direction:column;gap:0;padding-top:20px;border-top:1px solid rgba(201,212,160,.14)">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px">
+<h2 style="margin:0;font:700 36px/1 'Barlow Condensed';text-transform:uppercase">Comments</h2>
+<span style="font:400 12px 'JetBrains Mono';color:#a3a58c">3 FROM THE FIELD</span>
+</div>
+<sc-for list="{{ comments }}" as="cm" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid rgba(201,212,160,.1)">
+<div style="width:44px;height:44px;background:#232b19;border:1px solid rgba(201,212,160,.2);display:flex;align-items:center;justify-content:center;font:700 18px 'Barlow Condensed';text-transform:uppercase">{{ cm.initial }}</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 15px Barlow">{{ cm.user }}</span><span style="font:400 11px 'JetBrains Mono';color:#a3a58c">{{ cm.when }}</span></div>
+<p style="margin:0;font:400 16px/1.55 Barlow;color:#d6d4c4">{{ cm.text }}</p>
+<sc-if value="{{ cm.mine }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:16px;font:500 12px 'JetBrains Mono';letter-spacing:.06em;margin-top:4px"><a href="#" style="color:#c9d4a0">EDIT</a><a href="#" style="color:#d9674a">DELETE</a></div></sc-if>
+</div>
+</div>
+</sc-for>
+<div style="margin-top:24px;background:#161a10;border:1px solid rgba(201,212,160,.18);display:flex;flex-direction:column">
+<textarea placeholder="Share a tip about this campsite…" style="background:transparent;border:0;outline:0;resize:none;height:88px;padding:16px 18px;font:400 16px Barlow"></textarea>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 10px 10px 18px;border-top:1px solid rgba(201,212,160,.12)"><span style="font:400 11px 'JetBrains Mono';color:#a3a58c">POSTING AS ELMER</span><button type="button" style="border:0;background:#e8792b;color:#12150e;padding:10px 18px;font:700 14px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase">Add comment</button></div>
+</div>
+</div>
+</div>
+
+<aside style="display:flex;flex-direction:column;gap:16px;position:sticky;top:24px">
+<div style="background:#161a10;border:1px solid rgba(201,212,160,.18)">
+<div style="position:relative;height:280px;background:#0c0f08;overflow:hidden;border-bottom:1px solid rgba(201,212,160,.14)">
+<div style="position:absolute;inset:0;background-image:{{ topoBg }};background-size:900px 580px;background-position:-200px -120px;opacity:.35"></div>
+<div style="position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;background:#e8792b;box-shadow:0 0 0 6px rgba(232,121,43,.25)"></div>
+<span style="position:absolute;left:12px;top:12px;background:#181c12;border:1px solid rgba(201,212,160,.22);padding:6px 9px;font:500 10px 'JetBrains Mono';letter-spacing:.08em">CAMP MAP</span>
+</div>
+<div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'JetBrains Mono';letter-spacing:.1em;color:#a3a58c">LATITUDE</span><span style="font:500 15px 'JetBrains Mono'">48.7970°</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'JetBrains Mono';letter-spacing:.1em;color:#a3a58c">LONGITUDE</span><span style="font:500 15px 'JetBrains Mono'">−113.6717°</span></div>
+</div>
+<a href="#" style="display:block;padding:14px 18px;border-top:1px solid rgba(201,212,160,.14);font:600 14px Barlow">Open directions →</a>
+</div>
+<div style="background:#161a10;border:1px solid rgba(201,212,160,.18);padding:18px;display:flex;flex-direction:column;gap:14px">
+<span style="font:500 11px 'JetBrains Mono';letter-spacing:.12em;color:#c9d4a0">MORE INFO &amp; LINKS</span>
+<sc-for list="{{ links }}" as="l" hint-placeholder-count="3">
+<a href="#" style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid rgba(201,212,160,.1)"><span style="font:600 15px Barlow">{{ l.title }} →</span><span style="font:400 13px/1.45 Barlow;color:#a3a58c">{{ l.desc }}</span></a>
+</sc-for>
+</div>
+</aside>
+</div>
+</div>
+</div>
+</div>
+
+<div class="dv-opt" id="1e">
+<div class="dv-olabel"><a class="dv-oid" href="#1e">1e</a>Favorites — /user/:id ({{ cur.label }})</div>
+<div class="dv-card" style="width:1280px;position:relative;background:#101309">
+<div style="position:absolute;inset:0;background-image:{{ topoBg }};background-size:1400px 900px;opacity:{{ topoOpacity }};pointer-events:none"></div>
+<div style="position:relative">
+<nav style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(201,212,160,.14);background:rgba(16,19,9,.92)">
+<div style="display:flex;align-items:baseline;gap:14px"><span style="font:700 26px/1 'Barlow Condensed';letter-spacing:.14em">WANDUR</span><span style="font:400 11px 'JetBrains Mono';color:#a3a58c;letter-spacing:.08em">PUBLIC LANDS FINDER</span></div>
+<div style="display:flex;align-items:center;gap:28px;font:500 14px Barlow"><a href="#" style="color:#a3a58c">Campsites</a><a href="#" style="color:#e9e7da;border-bottom:2px solid #e8792b;padding-bottom:3px">elmer's favorites</a><a href="#" style="color:#a3a58c">Logout</a></div>
+</nav>
+<header style="background-image:{{ cur.camoBg }};background-size:1400px 900px;image-rendering:{{ cur.rendering }};border-bottom:1px solid rgba(201,212,160,.14)">
+<div style="padding:56px 40px 40px;display:flex;justify-content:space-between;align-items:flex-end">
+<div style="display:flex;align-items:center;gap:24px">
+<div style="width:88px;height:88px;background:#101309;border:1px solid rgba(201,212,160,.3);display:flex;align-items:center;justify-content:center;font:700 44px 'Barlow Condensed'">E</div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 12px 'JetBrains Mono';letter-spacing:.14em;color:#c9d4a0">PROFILE</span><h1 style="margin:0;font:700 72px/.9 'Barlow Condensed';text-transform:uppercase">elmer</h1></div>
+</div>
+<div style="display:flex;gap:1px;background:rgba(201,212,160,.2);border:1px solid rgba(201,212,160,.2)">
+<div style="background:#101309;padding:12px 20px;display:flex;flex-direction:column;gap:4px"><span style="font:700 32px/1 'Barlow Condensed'">4</span><span style="font:500 10px 'JetBrains Mono';letter-spacing:.1em;color:#a3a58c">FAVORITES</span></div>
+<div style="background:#101309;padding:12px 20px;display:flex;flex-direction:column;gap:4px"><span style="font:700 32px/1 'Barlow Condensed'">7</span><span style="font:500 10px 'JetBrains Mono';letter-spacing:.1em;color:#a3a58c">COMMENTS</span></div>
+</div>
+</div>
+</header>
+<div style="padding:48px 40px 80px;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px">
+<h2 style="margin:0;font:700 40px/1 'Barlow Condensed';text-transform:uppercase">My favorite campgrounds</h2>
+<a href="#" style="font:600 14px Barlow">Find more campsites →</a>
+</div>
+<div style="display:grid;grid-template-columns:56px minmax(0,2fr) minmax(0,1.4fr) 80px 220px;padding:10px 0;border-top:1px solid rgba(201,212,160,.3);border-bottom:1px solid rgba(201,212,160,.14);font:500 10px 'JetBrains Mono';letter-spacing:.12em;color:#a3a58c">
+<span>NO.</span><span>FACILITY NAME</span><span>LOCATED IN</span><span>STATE</span><span></span>
+</div>
+<sc-for list="{{ favorites }}" as="fv" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:56px minmax(0,2fr) minmax(0,1.4fr) 80px 220px;align-items:center;padding:20px 0;border-bottom:1px solid rgba(201,212,160,.14);transition:background .25s" style-hover="background:rgba(201,212,160,.04)">
+<span style="font:500 13px 'JetBrains Mono';color:#a3a58c">{{ fv.no }}</span>
+<span style="font:700 24px/1.05 'Barlow Condensed';text-transform:uppercase">{{ fv.name }}</span>
+<span style="font:400 15px Barlow;color:#c4c2b1">{{ fv.area }}</span>
+<span style="font:500 12px 'JetBrains Mono'">{{ fv.state }}</span>
+<div style="display:flex;justify-content:flex-end;gap:8px">
+<a href="#" style="border:1px solid rgba(201,212,160,.35);color:#e9e7da;padding:8px 14px;font:600 13px Barlow">More info →</a>
+<button type="button" style="border:1px solid rgba(217,103,74,.5);background:transparent;color:#d9674a;padding:8px 14px;font:600 13px Barlow;cursor:pointer" style-hover="background:rgba(217,103,74,.12)">Remove</button>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "go with <a class="dv-oid" href="#1c">1c</a> but make the camo a bit louder in the hero" · "add a mobile version of <a class="dv-oid" href="#1d">1d</a>" · "restyle login and register to match"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;camo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;contour&quot;,&quot;organic&quot;],&quot;default&quot;:&quot;contour&quot;,&quot;tsType&quot;:&quot;'contour'|'organic'&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;topoOpacity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:0.25,&quot;step&quot;:0.01,&quot;default&quot;:0.07,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  tex() {
+    if (this._t) return this._t;
+    const W = 700, H = 450;
+    const mk = (seed) => {
+      let a = seed >>> 0;
+      const r = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const p = new Float32Array(65536); for (let i = 0; i < 65536; i++) p[i] = r();
+      const n = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+        const g = (i, j) => p[((i & 255) << 8) | (j & 255)];
+        const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const A = g(xi, yi), B = g(xi + 1, yi), C = g(xi, yi + 1), D = g(xi + 1, yi + 1);
+        return A + (B - A) * u + (C - A) * v + (A - B - C + D) * u * v; };
+      return (x, y) => n(x, y) * .55 + n(x * 2.1 + 17, y * 2.1 + 9) * .3 + n(x * 4.3 + 3, y * 4.3 + 31) * .15;
+    };
+    const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const pal = ['#151910', '#1f2617', '#2a331e', '#2a2217'].map(hex), blk = hex('#0c0e08'), edge = hex('#39432a');
+    const n1 = mk(11), n2 = mk(47), nt = mk(203);
+    const band = (v) => v < .4 ? 0 : v < .5 ? 1 : v < .6 ? 2 : 3;
+    const toUrl = (c) => { const b = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return 'url(' + URL.createObjectURL(new Blob([u], { type: 'image/png' })) + ')'; };
+    const canvas = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const camo = (mode) => {
+      const c = canvas(), ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
+      const cell = 5;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let sx = x, sy = y;
+        if (mode === 'pixel') { sx = Math.floor(x / cell) * cell + 2; sy = Math.floor(y / cell) * cell + 2; }
+        const v = n1(sx / 70, sy / 70), b = n2(sx / 55, sy / 55);
+        let col;
+        if (mode === 'contour') {
+          const L = 7, q = Math.floor(v * L), qr = Math.floor(n1((x + 1) / 70, y / 70) * L), qd = Math.floor(n1(x / 70, (y + 1) / 70) * L);
+          col = (q !== qr || q !== qd) ? edge : pal[((q % 4) + 4) % 4];
+        } else col = b > .66 ? blk : pal[band(v)];
+        const i = (y * W + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      const big = document.createElement('canvas'); big.width = W * 2; big.height = H * 2;
+      const bx = big.getContext('2d'); bx.imageSmoothingEnabled = true; bx.filter = 'blur(1.5px)'; bx.drawImage(c, -2, -2, W * 2 + 4, H * 2 + 4);
+      return toUrl(big);
+    };
+    const topo = () => {
+      const c = canvas(), ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data, L = 16;
+      const f = (x, y) => Math.floor(nt(x / 150, y / 150) * L);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const q = f(x, y);
+        if (q !== f(x + 1, y) || q !== f(x, y + 1)) { const i = (y * W + x) * 4; d[i] = 201; d[i + 1] = 212; d[i + 2] = 160; d[i + 3] = q % 4 === 0 ? 255 : 150; }
+      }
+      ctx.putImageData(img, 0, 0); return toUrl(c);
+    };
+    const W2 = 1400, H2 = 900;
+    const smooth = (field, L, s, lineCol, fill) => {
+      const c = document.createElement('canvas'); c.width = W2; c.height = H2;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(W2, H2), d = img.data;
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+        const v = field(x / s, y / s) * L, gx = field((x + 1) / s, y / s) * L - v, gy = field(x / s, (y + 1) / s) * L - v;
+        const f = v - Math.floor(v), g = Math.hypot(gx, gy) || 1e-6;
+        const a = Math.max(0, Math.min(1, 1.1 - Math.min(f, 1 - f) / g));
+        const i = (y * W2 + x) * 4;
+        if (fill) { const q = Math.floor(v), base = pal[((q % 4) + 4) % 4];
+          for (let k = 0; k < 3; k++) d[i + k] = base[k] + (lineCol[k] - base[k]) * a; d[i + 3] = 255;
+        } else { d[i] = lineCol[0]; d[i + 1] = lineCol[1]; d[i + 2] = lineCol[2]; d[i + 3] = a * (Math.floor(v) % 4 === 0 ? 255 : 150); }
+      }
+      ctx.putImageData(img, 0, 0); return toUrl(c);
+    };
+    this._t = { organic: camo('organic'), contour: smooth(n1, 7, 140, edge, true), topo: smooth(nt, 16, 300, [201, 212, 160], false) };
+    return this._t;
+  }
+  renderVals() {
+    const t = this.tex();
+    const meta = {
+      organic: { id: '1b', label: 'organic camo', rendering: 'auto' },
+      contour: { id: '1c', label: 'contour camo', rendering: 'auto' }
+    };
+    const variants = ['organic', 'contour'].map(k => ({ ...meta[k], camoBg: t[k] }));
+    const ck = meta[this.props.camo] ? this.props.camo : 'contour';
+    const cur = { ...meta[ck], camoBg: t[ck] };
+    const cl = (x, y, n) => { const big = n >= 10, single = n === 1;
+      return { x, y, n: single ? '' : String(n), s: single ? '14px' : big ? '46px' : '36px', bg: single ? '#c9d4a0' : big ? '#e8792b' : '#8a9a4b', ring: single ? '#0c0f08' : 'rgba(201,212,160,.4)' }; };
+    return {
+      variants, cur,
+      topoBg: t.topo,
+      topoOpacity: this.props.topoOpacity ?? 0.07,
+      clusters: [cl('18%', '26%', 1), cl('24%', '38%', 6), cl('14%', '52%', 12), cl('31%', '47%', 1), cl('38%', '60%', 4), cl('45%', '35%', 1), cl('52%', '55%', 3), cl('61%', '44%', 1), cl('68%', '62%', 14), cl('74%', '40%', 2), cl('82%', '30%', 1), cl('79%', '70%', 5), cl('88%', '52%', 1), cl('57%', '74%', 1)],
+      facilities: [
+        { name: 'Many Glacier Campground', area: 'Glacier National Park', state: 'MT', type: 'CAMPGROUND', desc: 'Set beside Swiftcurrent Lake in the heart of the park’s backcountry, Many Glacier is a trailhead hub for Grinnell Glacier, Iceberg Lake and Ptarmigan Tunnel.' },
+        { name: 'Upper Pines Campground', area: 'Yosemite National Park', state: 'CA', type: 'CAMPGROUND', desc: 'The largest campground in Yosemite Valley, with views of Half Dome and easy shuttle access to the Mist Trail and Mirror Lake.' },
+        { name: 'Jumbo Rocks Campground', area: 'Joshua Tree National Park', state: 'CA', type: 'CAMPGROUND', desc: 'Sites tucked between giant granite boulders at 4,400 feet. A short walk to Skull Rock and some of the darkest night skies in Southern California.' },
+        { name: 'Ohanapecosh Campground', area: 'Mount Rainier National Park', state: 'WA', type: 'CAMPGROUND', desc: 'Old-growth forest along the Ohanapecosh River, near the Grove of the Patriarchs and Silver Falls trails.' },
+        { name: 'Devils Garden Campground', area: 'Arches National Park', state: 'UT', type: 'CAMPGROUND', desc: 'The only campground in Arches, set among red rock fins at the end of the scenic drive and the start of the Devils Garden Trail.' },
+        { name: 'Elkmont Campground', area: 'Great Smoky Mountains National Park', state: 'TN', type: 'CAMPGROUND', desc: 'Riverside sites along the Little River, close to historic Elkmont cabins and famous for the synchronous firefly display each June.' }
+      ],
+      sections: [
+        { label: 'OVERVIEW', text: 'Many Glacier Campground is located in the northeast corner of Glacier National Park, on the shore of Swiftcurrent Lake. The area is known for dense wildlife populations, including grizzly bears, moose and bighorn sheep, and is surrounded by some of the park’s most dramatic peaks.' },
+        { label: 'RECREATION', text: 'Hiking is the main draw, with trailheads for Grinnell Glacier, Iceberg Lake, Cracker Lake and Swiftcurrent Pass within walking distance. Boat tours and kayak rentals operate on Swiftcurrent Lake and Lake Josephine in summer.' },
+        { label: 'FACILITIES', text: '109 sites accommodate tents and RVs up to 35 feet. Flush toilets, potable water and food storage lockers are provided. A camp store and showers are nearby at Swiftcurrent Motor Inn.' },
+        { label: 'DIRECTIONS', text: 'From Babb, Montana, take Many Glacier Road west for 12 miles. The campground is on the left, just past the Many Glacier Hotel turnoff.' }
+      ],
+      comments: [
+        { user: 'trailmix_tess', initial: 'T', when: '4 DAYS AGO', text: 'Woke up to a moose in the lake behind site 72. Book early, it fills within minutes of opening.', mine: false },
+        { user: 'elmer', initial: 'E', when: '2 WEEKS AGO', text: 'Grinnell Glacier hike was the highlight. Take the boat across both lakes to cut about 3.5 miles off the round trip.', mine: true },
+        { user: 'dirtbag_dan', initial: 'D', when: '1 MONTH AGO', text: 'Bear activity was high in September. Keep everything in the lockers, rangers do check.', mine: false }
+      ],
+      links: [
+        { title: 'Reserve on Recreation.gov', desc: 'Reservations open six months in advance.' },
+        { title: 'Glacier National Park — NPS', desc: 'Road status, alerts and vehicle reservation info.' },
+        { title: 'Many Glacier trail map', desc: 'PDF of trails in the Many Glacier valley.' }
+      ],
+      favorites: [
+        { no: '01', name: 'Many Glacier Campground', area: 'Glacier National Park', state: 'MT' },
+        { no: '02', name: 'Jumbo Rocks Campground', area: 'Joshua Tree National Park', state: 'CA' },
+        { no: '03', name: 'Ohanapecosh Campground', area: 'Mount Rainier National Park', state: 'WA' },
+        { no: '04', name: 'Devils Garden Campground', area: 'Arches National Park', state: 'UT' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
