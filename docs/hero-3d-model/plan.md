@@ -17,7 +17,7 @@ This plan covers the homepage hero from design mockup 1c: a live 3D campsite sce
 
 - Updated: 2026-11-11, after a review against the repo and the owner's answers. Approved. Building on `feat/hero-scene`, from `main` at `e0214e0`.
 - Source: Claude Design mockup "1c" (`Homepage Hero Options.dc.html`). Read from its published code. Not run in a browser.
-- Steps 1–6 are built and reviewed in two rounds. Waiting on the owner: the rest of the step 7 checks.
+- Steps 1–7 are done, except the mobile speed comparison, which the owner deferred on 2026-12-31. See step 7.
 - The owner's Mac clone has an untracked copy of this file at the same path. Move or delete it before pulling a commit that contains this file, or git refuses to pull.
 
 ## What 1c is
@@ -292,7 +292,16 @@ Open the PR with `[render preview]` in its title. The preview's build log shows 
 | Reduced motion on | No scene, as designed (before step 5) |
 | Reduced motion on, after step 5 (2026-12-18) | The still and its pins look correct |
 
-Not reported yet: all five pins whole at 900, 1280 and 1920px; the dropdown setting the pin; Back; forced colors; touch scrolling; no three.js request at 390px or with reduced motion; the checks that need the still.
+**Second pass, 2026-12-31:** the owner reports that all the remaining browser checks pass.
+
+**Speed, 2026-12-31, on `localhost:3335`:**
+
+| Viewport | FCP | LCP | CLS | Total Blocking Time | JS transferred |
+| --- | --- | --- | --- | --- | --- |
+| 1280px | 0.8 s | 1.7 s | 0 | Not recorded | 2,550 kB |
+| 390px | 3.2 s | 9 s | 0 | 80 ms | 532 kB |
+
+The 390px row appears to come from Lighthouse, which simulates a slow phone. Do not compare it with the baseline, which came from DevTools. Speed work is deferred. To compare fairly, run Lighthouse mobile on the live site before and after the deploy.
 
 The container serves the branch on port 3335. The Mac clone doesn't need the branch.
 
