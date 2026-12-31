@@ -1,0 +1,156 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "rules": {
+    "react/forbid-elements": [
+      "warn",
+      {
+        "forbid": []
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": [
+              "ui_kits/portfolio/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "warn",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Raw hex color — use a design-system color token via var()."
+      },
+      {
+        "selector": "Literal[value=/\\b\\d+px\\b/]",
+        "message": "Raw px value — use a design-system spacing token via var()."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/index.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "x-omelette": {
+    "components": {},
+    "tokens": [
+      "--bento-gap",
+      "--border-hairline",
+      "--color-accent-taupe",
+      "--color-background",
+      "--color-card-hover",
+      "--color-error",
+      "--color-muted",
+      "--color-primary",
+      "--color-status-active",
+      "--color-status-archived",
+      "--color-status-complete",
+      "--color-surface",
+      "--color-surface-container-high",
+      "--color-surface-container-low",
+      "--color-text",
+      "--dur-base",
+      "--dur-fast",
+      "--dur-slow",
+      "--ease",
+      "--fg-inverse",
+      "--fg1",
+      "--fg2",
+      "--font-body",
+      "--font-display",
+      "--font-mono",
+      "--line",
+      "--radius",
+      "--radius-full",
+      "--radius-lg",
+      "--radius-md",
+      "--radius-sm",
+      "--shadow-canvas",
+      "--shadow-drawer",
+      "--shadow-hard",
+      "--shadow-hard-soft",
+      "--space-container",
+      "--space-container-lg",
+      "--space-stack-lg",
+      "--space-stack-md",
+      "--space-stack-sm",
+      "--text-body",
+      "--text-body-lg",
+      "--text-body-sm",
+      "--text-display-brand",
+      "--text-display-lg",
+      "--text-display-md",
+      "--text-heading",
+      "--text-label",
+      "--tracking-button",
+      "--tracking-label"
+    ],
+    "tokenKinds": {
+      "--color-primary": "color",
+      "--color-background": "color",
+      "--color-surface": "color",
+      "--color-text": "font",
+      "--color-muted": "color",
+      "--color-accent-taupe": "color",
+      "--color-surface-container-high": "color",
+      "--color-surface-container-low": "color",
+      "--color-status-active": "color",
+      "--color-status-complete": "color",
+      "--color-status-archived": "color",
+      "--color-error": "color",
+      "--color-card-hover": "color",
+      "--fg1": "color",
+      "--fg2": "color",
+      "--fg-inverse": "color",
+      "--line": "color",
+      "--font-display": "font",
+      "--font-body": "font",
+      "--font-mono": "font",
+      "--text-display-lg": "font",
+      "--text-display-brand": "font",
+      "--text-display-md": "font",
+      "--text-heading": "font",
+      "--text-body-lg": "font",
+      "--text-body": "font",
+      "--text-body-sm": "font",
+      "--text-label": "font",
+      "--tracking-label": "font",
+      "--tracking-button": "font",
+      "--radius": "radius",
+      "--radius-sm": "radius",
+      "--radius-md": "radius",
+      "--radius-lg": "radius",
+      "--radius-full": "radius",
+      "--border-hairline": "color",
+      "--shadow-hard": "shadow",
+      "--shadow-hard-soft": "shadow",
+      "--shadow-canvas": "shadow",
+      "--shadow-drawer": "shadow",
+      "--space-stack-sm": "spacing",
+      "--space-stack-md": "spacing",
+      "--space-stack-lg": "spacing",
+      "--space-container": "spacing",
+      "--space-container-lg": "spacing",
+      "--bento-gap": "spacing",
+      "--ease": "other",
+      "--dur-fast": "other",
+      "--dur-base": "other",
+      "--dur-slow": "other"
+    },
+    "fontFamilies": []
+  }
+}
