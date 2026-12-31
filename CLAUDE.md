@@ -14,8 +14,9 @@ Render deploys by hand from `main`, so a merge is not a deploy.
 
 ## Browser code and the CSP
 
-- Page JavaScript lives in `public/js/` as classic scripts (not modules), loaded with
-  `<script src>`. Views carry no inline `<script>` and no `style="..."`.
+- Page JavaScript lives in `public/js/` as classic `.js` scripts, loaded with
+  `<script src>`. The exception is the hero scene: `wandurCampsite.js` loads its `.mjs`
+  modules with `import()`. Views carry no inline `<script>` and no `style="..."`.
 - An external script is allowed by its full file URL in `scriptSrcUrls` (app.js).
   jsDelivr and cdnjs are never allowed as whole hosts. `tests/csp.test.js` checks pages
   against that list; `tests/inlineScripts.test.js` checks form pages for inline script.
