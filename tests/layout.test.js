@@ -184,6 +184,65 @@ test("the nav shows Campsites, the user's favorites and Logout to a user", () =>
 	}
 })
 
+test('every page has the site title, and the nav has no tagline', () => {
+	for (const [path, {text}] of Object.entries(pages)) {
+		assert.strictEqual(
+			count(text, /<title>WANDUR · Find a new adventure<\/title>/g),
+			1,
+			path,
+		)
+		assert.doesNotMatch(text, /PUBLIC LANDS FINDER|site-nav__tagline/i, path)
+	}
+})
+
+// Both list pages share the hero copy. The test login moved to the login
+// page, and the data source line went with it.
+test('the list pages show the hero copy, and no test login or source line', () => {
+	for (const path of ['/campsites', '/campsites/search']) {
+		const {text} = pages[path]
+		const hero = text.match(/<div class="landing-hero__text">([\s\S]*?)<\/div>/)
+		assert.ok(hero, `${path}: the hero text`)
+		const copy = [
+			/<p class="eyebrow">Welcome to WANDUR\.<\/p>/,
+			/<h1 class="landing-hero__title">Find a new adventure\.<\/h1>/,
+			/<p class="landing-hero__lead">Search every recreational activity on US federal land\.<\/p>/,
+			/<p class="landing-hero__intro">/,
+		].map((pattern) => {
+			const at = hero[1].search(pattern)
+			assert.notStrictEqual(at, -1, `${path}: ${pattern}`)
+			return at
+		})
+		assert.deepStrictEqual(
+			[...copy].sort((a, b) => a - b),
+			copy,
+			`${path}: eyebrow, heading, lead, then intro`,
+		)
+		assert.doesNotMatch(text, /landing-notes|Test login|R\.I\.D\.B\./, path)
+	}
+})
+
+test('the login page offers the demo account', () => {
+	const {text} = pages['/login']
+	const demo = text.match(/<p class="account-demo">([\s\S]*?)<\/p>/)
+	assert.ok(demo, 'the demo account note')
+	assert.match(demo[1], /Try the demo account/)
+	assert.match(
+		demo[1],
+		/Username <span class="account-demo__value">elmer<\/span>/,
+	)
+	assert.match(
+		demo[1],
+		/password <span class="account-demo__value">fudd<\/span>/,
+	)
+	assert.ok(
+		text.indexOf('class="account-demo"') < text.indexOf('<form'),
+		'the note comes before the form',
+	)
+	for (const path of ['/register', '/campsites']) {
+		assert.doesNotMatch(pages[path].text, /account-demo/, path)
+	}
+})
+
 // The redesign drops the nav's "Go Back." link.
 test('the nav has no back link', () => {
 	for (const [path, {text}] of Object.entries(pages)) {

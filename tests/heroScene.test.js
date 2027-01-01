@@ -1,8 +1,12 @@
 // Pins the homepage's scene hero (views/campsites/index.ejs; the plan is
 // docs/hero-3d-model/plan.md): the element, its two scripts, and the modules
-// it imports. The scene itself needs WebGL, so a browser checks the rest.
+// it imports, and what a pin does. The scene itself needs WebGL, so a browser
+// checks the rest.
 const test = require('node:test')
 const assert = require('node:assert')
+const fs = require('node:fs')
+const path = require('node:path')
+const vm = require('node:vm')
 const request = require('supertest')
 const nock = require('nock')
 const setup = require('./setup')
@@ -100,4 +104,59 @@ test('every module the scene imports is served as JavaScript', async () => {
 	// three.module.js imports it: proof the minified build kept the import,
 	// and that the search above read minified code.
 	assert.ok(seen.has('/vendor/three/three.core.js'), [...seen].join(', '))
+})
+
+// The pin hint went with the pins' toggle: a pin now runs the search itself.
+test('the hero has no pin hint', () => {
+	assert.doesNotMatch(html, /landing-hero__hint|Pick a spot in the scene/)
+})
+
+// Runs heroSearch.js against a stand-in page: the scene, the Activity select
+// and its form. A pin's click (or Enter or Space on a focused pin) fires
+// `wandur-activity`; the script must set the select and submit the form the
+// way the Search button does, so the form's own submit handling still runs.
+const runHeroSearch = () => {
+	const listeners = {}
+	const form = {
+		submits: 0,
+		requestSubmit() {
+			this.submits++
+		},
+		submit() {
+			throw new Error('submit() skips validation and submit events')
+		},
+	}
+	const activity = {value: '', form}
+	const document = {
+		querySelector: (selector) => (selector === 'wandur-campsite' ? {} : null),
+		getElementById: (id) => (id === 'search-activities' ? activity : null),
+		addEventListener: (type, listener) => {
+			listeners[type] = listener
+		},
+	}
+	const source = fs.readFileSync(
+		path.join(__dirname, '../public/js/heroSearch.js'),
+		'utf8',
+	)
+	vm.runInNewContext(source, {document})
+	return {listeners, activity, form}
+}
+
+test('a pin sets the Activity and submits the search form', () => {
+	const {listeners, activity, form} = runHeroSearch()
+	assert.strictEqual(typeof listeners['wandur-activity'], 'function')
+	listeners['wandur-activity']({detail: {value: '9', label: 'Camping'}})
+	assert.strictEqual(activity.value, '9')
+	assert.strictEqual(form.submits, 1)
+
+	// The same pin again is a second search, not a toggle back to no activity.
+	listeners['wandur-activity']({detail: {value: '9', label: 'Camping'}})
+	assert.strictEqual(activity.value, '9')
+	assert.strictEqual(form.submits, 2)
+})
+
+test('the pins are plain buttons, with no pressed state', async () => {
+	const res = await request(app).get('/js/wandurCampsite.js')
+	assert.strictEqual(res.status, 200)
+	assert.doesNotMatch(res.text, /aria-pressed|observedAttributes/)
 })
