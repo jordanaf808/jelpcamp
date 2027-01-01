@@ -225,7 +225,7 @@ test('the login page offers the demo account', () => {
 	const {text} = pages['/login']
 	const demo = text.match(/<p class="account-demo">([\s\S]*?)<\/p>/)
 	assert.ok(demo, 'the demo account note')
-	assert.match(demo[1], /Try the demo account/)
+	assert.match(demo[1], /Try the demo account:/)
 	assert.match(
 		demo[1],
 		/Username <span class="account-demo__value">elmer<\/span>/,
