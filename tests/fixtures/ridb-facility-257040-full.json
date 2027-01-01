@@ -1,0 +1,108 @@
+{
+	"ACTIVITY": [
+		{
+			"ActivityID": 4,
+			"ActivityName": "AUTO TOURING",
+			"FacilityActivityDescription": "",
+			"FacilityActivityFeeDescription": "",
+			"FacilityID": "257040"
+		},
+		{
+			"ActivityID": 9,
+			"ActivityName": "CAMPING",
+			"FacilityActivityDescription": "",
+			"FacilityActivityFeeDescription": "",
+			"FacilityID": "257040"
+		},
+		{
+			"ActivityID": 14,
+			"ActivityName": "HIKING",
+			"FacilityActivityDescription": "",
+			"FacilityActivityFeeDescription": "",
+			"FacilityID": "257040"
+		},
+		{
+			"ActivityID": 15,
+			"ActivityName": "HORSEBACK RIDING",
+			"FacilityActivityDescription": "",
+			"FacilityActivityFeeDescription": "",
+			"FacilityID": "257040"
+		},
+		{
+			"ActivityID": 104,
+			"ActivityName": "PHOTOGRAPHY",
+			"FacilityActivityDescription": "",
+			"FacilityActivityFeeDescription": "",
+			"FacilityID": "257040"
+		}
+	],
+	"CAMPSITE": [],
+	"EVENT": [],
+	"Enabled": true,
+	"FACILITYADDRESS": [
+		{
+			"AddressCountryCode": "USA",
+			"AddressStateCode": "UT",
+			"City": "Price",
+			"FacilityAddressID": "18089736",
+			"FacilityAddressType": "Default",
+			"FacilityID": "257040",
+			"FacilityStreetAddress1": "125 South 600 West",
+			"FacilityStreetAddress2": "",
+			"FacilityStreetAddress3": "",
+			"LastUpdatedDate": "2018-10-12",
+			"PostalCode": "84501"
+		}
+	],
+	"FacilityAccessibilityText": "",
+	"FacilityAdaAccess": "",
+	"FacilityDescription": "<p>Eardley Canyon trailhead offers primitive camping, and access to technical canyoneering routes. Non-technical hikers can hike 2.5 miles to the Amazing Pool with out gear.</p>",
+	"FacilityDirections": "<p>Please contact the Price Field Office for driving directions</p>",
+	"FacilityEmail": "utprmail@blm.gov",
+	"FacilityID": "257040",
+	"FacilityLatitude": 38.78576389,
+	"FacilityLongitude": -110.4886389,
+	"FacilityMapURL": "",
+	"FacilityName": "Eardley Canyon Trailhead",
+	"FacilityPhone": "385-546-7501",
+	"FacilityReservationURL": "",
+	"FacilityTypeDescription": "Facility",
+	"FacilityUseFeeDescription": "<p>No fees.</p>",
+	"GEOJSON": {
+		"COORDINATES": [-110.4886389, 38.78576389],
+		"TYPE": "Point"
+	},
+	"Keywords": "",
+	"LINK": [],
+	"LastUpdatedDate": "2026-12-31",
+	"LegacyFacilityID": "",
+	"MEDIA": [],
+	"ORGANIZATION": [
+		{
+			"LastUpdatedDate": "2018-06-26",
+			"OrgAbbrevName": "BLM",
+			"OrgID": "126",
+			"OrgImageURL": "blm.gif",
+			"OrgJurisdictionType": "State",
+			"OrgName": "Bureau of Land Management",
+			"OrgParentID": "139",
+			"OrgType": "Federal Agency",
+			"OrgURLAddress": "http://www.blm.gov",
+			"OrgURLText": ""
+		}
+	],
+	"OrgFacilityID": "",
+	"PERMITENTRANCE": [],
+	"ParentOrgID": "126",
+	"ParentRecAreaID": "70901",
+	"RECAREA": [
+		{
+			"RecAreaID": "70901",
+			"RecAreaName": "Bureau of Land Management",
+			"ResourceLink": "http://localhost:3000/api/v1/recareas/70901"
+		}
+	],
+	"Reservable": false,
+	"StayLimit": "",
+	"TOUR": []
+}
