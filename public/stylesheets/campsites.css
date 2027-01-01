@@ -17,6 +17,7 @@
 }
 
 .landing-hero .eyebrow,
+.landing-hero__lead,
 .landing-hero__intro {
 	margin: 0;
 }
@@ -26,6 +27,13 @@
 	margin: 0;
 	font-size: var(--fs-display);
 	line-height: 0.9;
+}
+
+.landing-hero__lead {
+	max-width: 600px;
+	font: 500 22px / 1.3 var(--font-body);
+	color: var(--text);
+	text-wrap: balance;
 }
 
 .landing-hero__intro {
@@ -50,14 +58,10 @@
 }
 
 /* The scene hero, on the homepage only (design mockup 1c). Below 900px it is
-   the camo hero above: the scene, its shade and the hint are hidden, and
+   the camo hero above: the scene and its shade are hidden, and
    wandurCampsite.js loads nothing. Layers, bottom to top: the topo texture
    (::before), the scene's canvas, the shade (::after), the text and the
    form, then the scene's pins (z-index 3, set in wandurCampsite.js). */
-
-.landing-hero__hint {
-	display: none;
-}
 
 @media (min-width: 900px) {
 	.landing-hero--scene {
@@ -134,33 +138,6 @@
 	.landing-hero--scene .search-bar {
 		position: relative;
 		z-index: 2;
-	}
-
-	/* Holds its line from the first paint and shows once the scene's element
-	   is defined, so nothing below it moves. */
-	.landing-hero--scene .landing-hero__hint {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin: 4px 0 0;
-		font: 500 var(--fs-mono-sm) / 1.2 var(--font-mono);
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--sage);
-		visibility: hidden;
-	}
-
-	.landing-hero--scene:has(wandur-campsite:defined) .landing-hero__hint {
-		visibility: visible;
-	}
-
-	.landing-hero__hint-dot {
-		flex: none;
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background: var(--sage);
-		box-shadow: 0 0 0 3px rgba(201, 212, 160, 0.22);
 	}
 }
 
@@ -282,37 +259,13 @@ select.search-bar__control {
 	}
 }
 
-/* The test login and the data source */
-
-.landing-notes {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8px 24px;
-	padding: 72px var(--gutter) 0;
-	font: 400 var(--fs-mono) / 1.4 var(--font-mono);
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
-.landing-notes p {
-	margin: 0;
-}
-
-/* The login is case-sensitive, so it keeps its own case. */
-.landing-notes__value {
-	text-transform: none;
-	color: var(--text);
-}
-
-/* Map panel */
+/* Map panel. Its top margin clears the search bar, which hangs 40px below
+   the hero. */
 
 .map-panel {
 	position: relative;
 	height: 460px;
-	margin: 20px var(--gutter) 0;
+	margin: 80px var(--gutter) 0;
 	border: 1px solid var(--line-2);
 	background: var(--deep);
 	overflow: hidden;
