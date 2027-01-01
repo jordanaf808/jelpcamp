@@ -133,7 +133,7 @@ map.on('load', function () {
 		title.className = 'map-popup__name'
 		title.textContent = name
 
-		// e.g. "campground · 48.80°N 113.67°W"
+		// e.g. "Campground · 48.80°N 113.67°W"
 		const meta = document.createElement('p')
 		meta.className = 'map-popup__meta'
 		meta.textContent =
