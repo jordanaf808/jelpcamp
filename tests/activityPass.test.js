@@ -12,6 +12,7 @@ const request = require('supertest')
 const nock = require('nock')
 const setup = require('./setup')
 const Campsite = require('../models/campsite')
+const User = require('../models/user')
 const facility = require('./fixtures/ridb-facility-AP25987-full.json')
 
 const RIDB = 'https://ridb.recreation.gov'
@@ -43,6 +44,59 @@ test('an Activity Pass page returns 200 and stores the id as sent', async () => 
 
 	const stored = await Campsite.findOne({id: 'AP25987'}).lean()
 	assert.ok(stored, 'the campsite was not stored under AP25987')
+})
+
+// The comment and favorite routes look the campsite up by the id in the URL,
+// as the show page does.
+const storedActivityPass = async () => {
+	await Campsite.updateOne(
+		{id: 'AP25987'},
+		{
+			$setOnInsert: {
+				name: facility.FacilityName,
+				geometry: facility.GEOJSON,
+			},
+		},
+		{upsert: true},
+	)
+	return Campsite.findOne({id: 'AP25987'})
+}
+
+const logIn = async (username) => {
+	const agent = request.agent(app)
+	const res = await agent
+		.post('/register')
+		.type('form')
+		.send({username, password: `${username}-pw`})
+	assert.strictEqual(res.headers.location, '/campsites', 'registration failed')
+	return {agent, user: await User.findOne({username})}
+}
+
+test('a comment on an Activity Pass is saved to it', async () => {
+	const campsite = await storedActivityPass()
+	const {agent} = await logIn('pass-commenter')
+
+	const res = await agent
+		.post('/campsites/AP25987/comments')
+		.type('form')
+		.send({'comment[text]': 'A comment on a day use pass.'})
+
+	assert.strictEqual(res.status, 302)
+	assert.strictEqual(res.headers.location, '/campsites/show/AP25987')
+	const {comments} = await Campsite.findById(campsite._id)
+	assert.strictEqual(comments.length, 1)
+})
+
+test('an Activity Pass can be added to favorites', async () => {
+	const campsite = await storedActivityPass()
+	const {agent, user} = await logIn('pass-favoriter')
+
+	const res = await agent.post(`/user/${user._id}/AP25987`)
+
+	assert.strictEqual(res.status, 302)
+	assert.strictEqual(res.headers.location, '/campsites/show/AP25987')
+	const {favorites} = await User.findById(user._id)
+	assert.deepStrictEqual(favorites.map(String), [String(campsite._id)])
 })
 
 const ENTITIES = {'&#34;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>'}
