@@ -2,6 +2,7 @@
 // run writes nothing new.
 const test = require('node:test')
 const assert = require('node:assert')
+const mongoose = require('mongoose')
 const request = require('supertest')
 const setup = require('./setup')
 const User = require('../models/user')
@@ -10,6 +11,7 @@ const Comment = require('../models/comment')
 const {
 	seed,
 	isLocalMongoUri,
+	CONNECT_OPTIONS,
 	DEMO_USERNAME,
 	DEMO_PASSWORD,
 } = require('../scripts/seed')
@@ -35,7 +37,9 @@ const snapshot = async () => {
 	return {users, campsites, comments}
 }
 
-test('the host guard accepts local URIs', () => {
+const counts = (created, existing) => ({created, existing})
+
+test('the host guard accepts one local host', () => {
 	const accepted = [
 		uri,
 		'mongodb://localhost',
@@ -43,7 +47,9 @@ test('the host guard accepts local URIs', () => {
 		'mongodb://127.0.0.1:27017/wandur?directConnection=true',
 		'mongodb://LocalHost/wandur',
 		'mongodb://user:pw@localhost:27017/wandur',
-		'mongodb://localhost:27017,127.0.0.1:27018/wandur?replicaSet=rs0',
+		// Both connect to this one host only: CONNECT_OPTIONS overrides them.
+		'mongodb://localhost:27017/wandur?replicaSet=rs0',
+		'mongodb://localhost:27017/wandur?directConnection=false',
 	]
 	for (const u of accepted) assert.strictEqual(isLocalMongoUri(u), true, u)
 })
@@ -61,23 +67,46 @@ test('the host guard refuses every other URI', () => {
 		'mongodb://evil.com/?appName=localhost',
 		'mongodb://localhost@evil.com/wandur',
 		'mongodb://localhost,evil.com/wandur',
-		'mongodb://evil.com:27017,localhost:27017/wandur',
+		'mongodb://localhost:27017,127.0.0.1:27018/wandur?replicaSet=rs0',
 		'mongodb://127.0.0.2/wandur',
 		'mongodb://[::1]:27017/wandur',
 		'mongodb://localhost:abc/wandur',
 		'mongodb://localhost:27017:1/wandur',
 		'mongodb:///wandur',
+		'mongodb://localhost:27017/wandur?proxyHost=evil.com',
+		'mongodb://localhost?proxyHost=evil.com&proxyPort=1080',
+		'mongodb://localhost/wandur?ProxyPort=1080',
 	]
 	for (const u of refused) assert.strictEqual(isLocalMongoUri(u), false, u)
 })
 
+test('the connect options keep the driver on the one host in the URI', () => {
+	for (const u of [
+		'mongodb://localhost:27017/wandur?replicaSet=rs0',
+		'mongodb://localhost:27017/wandur?directConnection=false',
+		'mongodb://localhost:27017/wandur?replicaSet=rs0&directConnection=false',
+	]) {
+		// The constructor only parses: it opens no connection.
+		const {options} = new mongoose.mongo.MongoClient(u, CONNECT_OPTIONS)
+		assert.strictEqual(options.directConnection, true, u)
+		assert.deepStrictEqual(options.hosts.map(String), ['localhost:27017'], u)
+	}
+})
+
+test('the seed refuses a connection to a host that is not local', async (t) => {
+	t.mock.property(mongoose.connection, 'host', 'db.example.com')
+	await assert.rejects(seed(), /refusing to seed a database on host/)
+	t.mock.restoreAll()
+	assert.strictEqual(await User.countDocuments(), 0)
+	assert.strictEqual(await Campsite.countDocuments(), 0)
+})
+
 test('the seed creates the demo user, campsites, comments and favorites', async () => {
-	const result = await seed()
-	assert.deepStrictEqual(result, {
-		user: DEMO_USERNAME,
-		campsites: 3,
-		comments: 3,
-		favorites: 2,
+	assert.deepStrictEqual(await seed(), {
+		users: counts(1, 0),
+		campsites: counts(3, 0),
+		comments: counts(3, 0),
+		favorites: counts(2, 0),
 	})
 
 	const users = await User.find()
@@ -88,14 +117,16 @@ test('the seed creates the demo user, campsites, comments and favorites', async 
 	const campsites = await Campsite.find().sort({id: 1})
 	assert.deepStrictEqual(
 		campsites.map((c) => String(c.id)),
-		['233115', '900001', '900002'],
+		['232447', '233115', '257040'],
 	)
-	const union = campsites.find((c) => String(c.id) === '233115')
+	const byId = (id) => campsites.find((c) => String(c.id) === id)
+	const union = byId('233115')
 	assert.strictEqual(union.name, 'UNION CREEK CAMPGROUND')
 	assert.strictEqual(union.state, 'OR')
 	assert.strictEqual(union.recAreaName, 'Wallowa Whitman National Forest')
 	assert.deepStrictEqual(union.geometry.COORDINATES, [-118.0107, 44.4149])
 	assert.strictEqual(union.comments.length, 2)
+	assert.strictEqual(byId('232447').comments.length, 1)
 
 	const comments = await Comment.find()
 	assert.strictEqual(comments.length, 3)
@@ -108,10 +139,7 @@ test('the seed creates the demo user, campsites, comments and favorites', async 
 
 	assert.deepStrictEqual(
 		elmer.favorites.map(String).sort(),
-		campsites
-			.filter((c) => ['233115', '900001'].includes(String(c.id)))
-			.map((c) => String(c._id))
-			.sort(),
+		[byId('232447'), byId('257040')].map((c) => String(c._id)).sort(),
 	)
 })
 
@@ -126,7 +154,12 @@ test('the demo user logs in through the login route', async () => {
 
 test('a second run leaves the same data as the first', async () => {
 	const before = await snapshot()
-	await seed()
+	assert.deepStrictEqual(await seed(), {
+		users: counts(0, 1),
+		campsites: counts(0, 3),
+		comments: counts(0, 3),
+		favorites: counts(0, 2),
+	})
 	const after = await snapshot()
 	assert.strictEqual(after.users.length, 1)
 	assert.strictEqual(after.campsites.length, 3)
