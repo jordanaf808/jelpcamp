@@ -20,7 +20,7 @@ test('a facility without coordinates is left out of both lists', () => {
 		['233115', '900001', '900002'],
 	)
 	assert.deepStrictEqual(
-		mapData.map((feature) => feature.id),
+		mapData.map((feature) => feature.properties.id),
 		['233115', '900001', '900002'],
 	)
 })
@@ -76,19 +76,24 @@ test('a record without MEDIA, FACILITYADDRESS or RECAREA gets nulls, not an erro
 	assert.strictEqual(item.recAreaName, null)
 })
 
-// public/js/map.js reads exactly these from each feature.
+// public/js/map.js reads exactly these from each feature, and Mapbox reads the
+// geometry with GeoJSON's lower-case keys. The view no longer lower-cases the
+// payload, so the names keep their case.
 test('each map feature keeps the shape map.js reads', () => {
 	const [feature] = mapData
 	assert.deepStrictEqual(Object.keys(feature).sort(), [
 		'geometry',
-		'id',
 		'properties',
 	])
 	assert.deepStrictEqual(feature.properties, {
+		id: '233115',
 		title: 'UNION CREEK CAMPGROUND',
 		type: 'Campground',
 	})
-	assert.deepStrictEqual(feature.geometry, source('233115').GEOJSON)
+	assert.deepStrictEqual(feature.geometry, {
+		type: 'Point',
+		coordinates: source('233115').GEOJSON.COORDINATES,
+	})
 })
 
 test('descriptions are still sanitized', () => {
