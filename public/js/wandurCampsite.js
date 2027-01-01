@@ -46,7 +46,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 .pins{position:absolute;inset:0;z-index:3;pointer-events:none}
 .pin{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;will-change:transform}
 .pin[hidden]{display:none}
-.label{padding:6px 9px;border:1px solid var(--line-3);background:var(--surface-2);color:var(--text);font:500 var(--fs-mono-xs)/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:background-color .2s,border-color .2s,color .2s}
+.label{padding:6px 9px;border:1px solid var(--line-3);background:var(--surface-2);color:var(--text);font:500 var(--fs-mono-xs)/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:border-color .2s}
 .stem{width:1px;height:16px;background:rgba(201,212,160,.55)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 3px rgba(201,212,160,.22)}
 .pin:hover .label{border-color:var(--sage)}
@@ -95,7 +95,6 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 			const button = document.createElement('button')
 			button.type = 'button'
 			button.className = 'pin'
-			button.dataset.value = value
 			button.hidden = true
 			button.innerHTML = PIN_PARTS
 			button.firstChild.textContent = label
