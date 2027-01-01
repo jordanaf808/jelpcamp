@@ -132,7 +132,7 @@
       <h2 class="section-label detail-section__label">VIDEOS</h2>
       <ul class="detail-videos">
         <% for (const video of videos) { %>
-        <li><a href="<%= video.URL %>"><%= video.Title || 'Video' %> (video) →</a></li>
+        <li><a href="<%= video.URL %>" target="_blank" rel="noopener"><%= video.Title || 'Video' %> (video) →<span class="detail-visually-hidden"> (opens in a new tab)</span></a></li>
         <% } %>
       </ul>
     </section>
@@ -159,7 +159,7 @@
           <dd><%= degrees(lng) %></dd>
         </div>
       </dl>
-      <a class="detail-card__action" href="<%= directionsUrl %>">Open directions →</a>
+      <a class="detail-card__action" href="<%= directionsUrl %>" target="_blank" rel="noopener">Open directions →<span class="detail-visually-hidden"> (opens in a new tab)</span></a>
     </section>
 
     <% if (links.length) { %>
@@ -168,11 +168,12 @@
       <ul class="detail-links__list">
         <% for (const link of links) { %>
         <li>
-          <a class="detail-links__link" href="<%= link.URL %>">
+          <a class="detail-links__link" href="<%= link.URL %>" target="_blank" rel="noopener">
             <span class="detail-links__title"><%= link.Title %> →</span>
             <% if (link.Description && link.Description !== link.Title) { %>
             <span class="detail-links__description"><%= link.Description %></span>
             <% } %>
+            <span class="detail-visually-hidden"> (opens in a new tab)</span>
           </a>
         </li>
         <% } %>

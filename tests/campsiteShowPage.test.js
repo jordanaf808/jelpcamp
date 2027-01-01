@@ -181,6 +181,42 @@ test('a video is a link, never an image', async () => {
 	assert.ok(hrefs(html).includes(video.URL), 'the video has no link')
 })
 
+// Every <a> whose href is this URL: its opening tag and its content.
+const anchors = (html, url) =>
+	[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+		.filter(([, attrs]) => unescape(attr(attrs, 'href') ?? '') === url)
+		.map(([tag, attrs, content]) => ({tag, attrs, content}))
+
+// The page links off the site in three places. Each opens a new tab, and says
+// so to a screen reader.
+test('directions, the links and the videos open in a new tab', async () => {
+	const video = {
+		...facility.MEDIA[2],
+		MediaType: 'Video',
+		IsPrimary: false,
+		URL: 'https://www.youtube.com/watch?v=new-tab',
+	}
+	const html = await page(320, {MEDIA: [video, ...facility.MEDIA]})
+	const [lng, lat] = facility.GEOJSON.COORDINATES
+	const urls = [
+		`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
+		...facility.LINK.map((link) => link.URL),
+		video.URL,
+	]
+	for (const url of urls) {
+		const found = anchors(html, url)
+		assert.strictEqual(found.length, 1, `one link to ${url}`)
+		const [{attrs, content}] = found
+		assert.strictEqual(attr(attrs, 'target'), '_blank', url)
+		assert.strictEqual(attr(attrs, 'rel'), 'noopener', url)
+		assert.match(
+			content,
+			/<span class="detail-visually-hidden">\s*\(opens in a new tab\)<\/span>/,
+			url,
+		)
+	}
+})
+
 // Escaping keeps markup out of an href, but not a javascript: URL, and a
 // scheme-less //host link would follow the page's scheme to any host. The page
 // links only http(s) URLs from RIDB.
