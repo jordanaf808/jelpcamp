@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 --test-timeout=30000 \"tests/**/*.test.js\"",
     "start": "node server.js",
+    "seed": "node scripts/seed.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
