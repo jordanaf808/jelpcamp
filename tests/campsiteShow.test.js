@@ -276,7 +276,7 @@ test('a visit writes nothing to a campsite that already has state and rec area',
 // so an old one that fails today's schema would turn the page into a 500. This
 // one has no geometry, which the schema requires.
 test("a campsite that fails today's schema still gets its page and its fields", async () => {
-	await Campsite.collection.insertOne({name: facility.FacilityName, id: 11})
+	await Campsite.collection.insertOne({name: facility.FacilityName, id: '11'})
 	nock(RIDB)
 		.get('/api/v1/facilities/11')
 		.query({full: 'true'})

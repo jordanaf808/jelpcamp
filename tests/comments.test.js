@@ -84,7 +84,7 @@ test('a comment for a campsite with no record is refused, and nothing is saved',
 test('a comment is not left behind when the campsite write fails', async () => {
 	await Campsite.collection.insertOne({
 		name: 'Broken comments field',
-		id: 3,
+		id: '3',
 		geometry: {TYPE: 'Point', COORDINATES: [0, 0]},
 		comments: new mongoose.Types.ObjectId(),
 	})
