@@ -1,18 +1,13 @@
-// Keeps the homepage hero's scene pins (<wandur-campsite>, wandurCampsite.js)
-// and the search form's Activity dropdown showing the same choice. Setting a
-// value from code fires no `change` event, so the two can't loop.
+// Turns a pin in the homepage hero's scene (<wandur-campsite>,
+// wandurCampsite.js) into a search: it sets the search form's Activity to the
+// pin's value and submits the form, as the Search button does. Enter and
+// Space on a focused pin fire the same click.
 ;(() => {
-	const scene = document.querySelector('wandur-campsite')
 	const activity = document.getElementById('search-activities')
-	if (!scene || !activity) return
-
-	// Also covers a choice the browser restored on Back.
-	scene.setAttribute('active', activity.value)
+	if (!document.querySelector('wandur-campsite') || !activity) return
 
 	document.addEventListener('wandur-activity', (e) => {
 		activity.value = e.detail.value
-	})
-	activity.addEventListener('change', () => {
-		scene.setAttribute('active', activity.value)
+		activity.form.requestSubmit()
 	})
 })()
