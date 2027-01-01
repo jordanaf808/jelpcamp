@@ -17,17 +17,17 @@ This document asks whether the app should move from Node 24 to Node 26, and when
 ## Status
 
 - Written 2027-01-01 from `main` at `eaf5879`.
-- Sources are the nodejs/node and nodejs/Release repositories on GitHub, the npm registry, and the GitHub repositories of esbuild, three, mongodb-memory-server, the MongoDB Node driver and pnpm.
+- Sources are the nodejs/node, nodejs/Release, nodejs/TSC and nodejs/corepack repositories on GitHub, the npm registry, and the GitHub repositories of esbuild, three, mongodb-memory-server, the MongoDB Node driver and pnpm. For Render, the only source is Render's render-oss/skills repository, because render.com was blocked.
 - These hosts returned HTTP 403 "Approval required" from the sandbox proxy, so nothing here comes from them: `nodejs.org`, `render.com`, `www.mongodb.com`, `esbuild.github.io`, `threejs.org`, `typegoose.github.io` and `docs.github.com`.
 - One check is a local run, not a source. [A local run on Node 26.15.1](#a-local-run-on-node-26151) says what was run and how it differs from CI and Render.
 
 ## Recommendation
 
-1. **Bump `.nvmrc` to `24.24.0` now, in a pull request titled with `[render preview]`.** `24.22.1` misses two security releases. [24.22.3](https://github.com/nodejs/node/releases/tag/v24.22.3), on 2026-11-11, fixes nine High CVEs. [24.24.0](https://github.com/nodejs/node/releases/tag/v24.24.0), on 2026-12-09, fixes four more High CVEs. Most are in `http2` and `tls`. The app doesn't use `http2`, but it uses `tls` for its outbound calls to RIDB and MongoDB Atlas. I did not check each CVE against the app.
+1. **Bump `.nvmrc` to `24.24.0` now, in a pull request titled with `[render preview]`.** `24.22.1` misses two security releases. [24.22.3](https://github.com/nodejs/node/releases/tag/v24.22.3), on 2026-11-11, has nine High-rated fixes for seven distinct CVEs. [24.24.0](https://github.com/nodejs/node/releases/tag/v24.24.0), on 2026-12-09, fixes four more High CVEs. Most are in `http2` and `tls`. The app doesn't use `http2`, but it uses `tls` for its outbound calls to RIDB and MongoDB Atlas. I did not check each CVE against the app.
 2. **Move to Node 26 as wave 5 of [the landing and show page plan](../landing-and-show-fixes/plan.md#order-of-work), straight after the pnpm migration deploys cleanly.** Use its own pull request, titled with `[render preview]`, and change only the lines in [Lines a Node 26 upgrade changes](#lines-a-node-26-upgrade-changes). Pin the newest 26.x release on that day. On 2027-01-01 that is [26.15.1](https://github.com/nodejs/node/releases/tag/v26.15.1).
 3. **Merge it when three things hold.** The preview's build log shows Node 26 and pnpm installed without Corepack. The `test` check is green. The hero scene loads on the preview, which shows that the `postinstall` step built `public/vendor/three/`.
 
-Nothing forces the move this quarter. Node 24 is supported until 2028-04-30. The reason to move soon is that it costs little now. The app uses no API that Node 25 or 26 removed, every dependency accepts Node 26, and three of the four CI checks passed on a local Node 26 run. The fourth, `npm audit`, reads the lockfile and doesn't depend on Node.
+Nothing forces the move this quarter. Node 24 is supported until 2028-04-30. The reason to move soon is that it costs little now. The app uses no API that Node 25 or 26 removed, every dependency accepts Node 26, and three of the four CI checks passed on a local Node 26 run. The fourth, the audit step, didn't run. The wave 5 pull request's CI run covers it.
 
 ## Node 26 is the active LTS line, and Node 24 gets security fixes only
 
@@ -47,11 +47,11 @@ The dates below come from [nodejs/Release `schedule.json`](https://github.com/no
 
 ## No removal in Node 25 or 26 touches the app's code
 
-The semver-major changes are listed in [the 25.0.0 release notes](https://github.com/nodejs/node/releases/tag/v25.0.0) and [the 26.0.0 release notes](https://github.com/nodejs/node/releases/tag/v26.0.0). Breaking changes land in a line's .0.0 release. The only exception is a rare security fix, which [the Release README](https://github.com/nodejs/Release/blob/main/README.md#release-phases) describes. I searched the app's code and all of `node_modules`, except three's browser files, for each change below that could apply. The search ran on the lockfile at `eaf5879`.
+The semver-major changes are listed in [the 25.0.0 release notes](https://github.com/nodejs/node/releases/tag/v25.0.0) and [the 26.0.0 release notes](https://github.com/nodejs/node/releases/tag/v26.0.0). Breaking changes land in a line's .0.0 release. [The Release README](https://github.com/nodejs/Release/blob/main/README.md#release-phases) allows rare exceptions: a change needed for a critical security or bug fix can land in a Current or LTS line, as semver-minor. I searched the app's code and all of `node_modules`, except three's browser files, for each change below that could apply. The search ran on the lockfile at `eaf5879`.
 
 | Change | Release | Used by the app or a dependency? |
 | --- | --- | --- |
-| `SlowBuffer` removed ([#58220](https://github.com/nodejs/node/pull/58220)) | 25.0.0 | No. `safe-buffer` calls `buffer.SlowBuffer` only on a Node without `Buffer.allocUnsafeSlow`. On Node 24 and 26 it re-exports `buffer` and never reaches that line. |
+| `SlowBuffer` removed ([#58220](https://github.com/nodejs/node/pull/58220)) | 25.0.0 | No. `safe-buffer` calls `buffer.SlowBuffer` only on a Node without `Buffer.allocUnsafeSlow`. On Node 24 and 26 it re-exports `buffer` and never reaches that line. `safer-buffer/dangerous.js` line 54 also calls it, behind the same kind of check, and only `safer-buffer`'s own `tests.js` loads that file. |
 | `fs.F_OK`, `fs.R_OK`, `fs.W_OK` and `fs.X_OK` removed ([#55862](https://github.com/nodejs/node/pull/55862)) | 25.0.0 | No matches. |
 | `fs.rmdir` with `recursive` removed ([#58616](https://github.com/nodejs/node/pull/58616)) | 25.0.0 | No matches. |
 | `process` `multipleResolves` event removed ([#58707](https://github.com/nodejs/node/pull/58707)) | 25.0.0 | No matches. |
@@ -77,7 +77,7 @@ Since Node 25, the official Linux binaries are linked against libatomic. Some di
 - Corepack still exists as an npm package. [Its README](https://github.com/nodejs/corepack#how-to-install) says it ships with Node "from version 14.19.0 up to (but not including) 25.0.0", and gives `npm install -g corepack` for later versions.
 - The vote record gives the result and the options, not the reasons. I found no TSC document that states them.
 
-For this app, any command that runs `corepack` fails on Node 26 unless something installs Corepack first. The pnpm plan already pins pnpm without Corepack, so the pnpm setup doesn't change when Node moves to 26. Node 26 still ships npm. [26.14.0](https://github.com/nodejs/node/releases/tag/v26.14.0) upgraded it to 11.21.3. pnpm 12 supports Node 26, according to [pnpm's compatibility table](https://github.com/pnpm/pnpm.io/blob/main/docs/installation.md#compatibility).
+For this app, any command that runs `corepack` fails on Node 26 unless something installs Corepack first. The pnpm plan already pins pnpm without Corepack. CI installs it with `pnpm/action-setup`, and Render runs it through `npx` ([pnpm plan, step 7](../pnpm-migration/plan.md#7-update-render)). So the pnpm setup doesn't change when Node moves to 26. Render's `npx` needs npm, and Node 26 still ships npm. [26.14.0](https://github.com/nodejs/node/releases/tag/v26.14.0) upgraded it to 11.21.3. pnpm 12 supports Node 26, according to [pnpm's compatibility table](https://github.com/pnpm/pnpm.io/blob/main/docs/installation.md#compatibility).
 
 ## Every dependency accepts Node 26, and the checks pass on it
 
@@ -136,13 +136,14 @@ This run differs from CI and Render in three ways.
 
 - The Node binary was the Docker Hardened Images Debian package `nodejs-26` 26.15.1 for arm64, not the official x64 binary that `actions/setup-node` and Render use.
 - `node_modules` was installed by npm on Node 24.22.1, not by a fresh install on Node 26. No package in it has a native `.node` addon, so a fresh install shouldn't differ.
-- `npm audit` didn't run, because that package has no npm. Its result depends on the lockfile, not on Node.
+- `node_modules` had npm's flat layout. Wave 5 runs on pnpm's layout, where each package sees only the dependencies it declares. This run is weaker evidence for that layout than the wave 5 CI run will be.
+- The audit step didn't run, because the package has no npm or pnpm. By wave 5 the step is `pnpm audit --audit-level high`, as [the pnpm plan's CI step](../pnpm-migration/plan.md#5-update-ci) says.
 
 ## Render is the unknown
 
 `render.com` was blocked, so no claim in this section comes from Render's docs.
 
-- The message of commit `ec0292b`, dated 2026-09-05, gives Render's order for picking a Node version and credits Render's docs. The order is the `NODE_VERSION` environment variable, then `.node-version`, then `.nvmrc`, then `engines` in `package.json`. The README says Render reads `.nvmrc`. I could not confirm either against render.com today.
+- The message of commit `ec0292b`, dated 2026-09-05, gives Render's order for picking a Node version. It credits Render's docs only for the upper bound in `engines`, not for the order. The order is the `NODE_VERSION` environment variable, then `.node-version`, then `.nvmrc`, then `engines` in `package.json`. The README says Render reads `.nvmrc`. I could not confirm either against render.com today.
 - Render's own agent skills repository, not its docs, says Render's Node runtime detects pnpm from `pnpm-lock.yaml` and gives `pnpm install --frozen-lockfile` as the build command. It also gives 24.14.1 as Render's default Node version. Both claims are in [`runtimes.md` in render-oss/skills](https://github.com/render-oss/skills/blob/89b397b4b77df99a32a669e9c69217288b95ecd8/skills/render-deploy/references/runtimes.md). It doesn't say how Render installs pnpm, whether it uses Corepack, or which pnpm version it picks.
 - `docs/environment.md` on the owner's Mac says a `.nvmrc` change goes in a pull request titled with `[render preview]`. The preview's build log shows whether Render can install the new version before production depends on it. That build is the test for every Render question below.
 
@@ -159,25 +160,27 @@ This run differs from CI and Render in three ways.
 
 - **Nothing in the app needs Node 26.** Temporal, V8 14.6 and Undici 8 are the headline changes in [26.0.0](https://github.com/nodejs/node/releases/tag/v26.0.0), and the app's code uses none of them.
 - **Render is unconfirmed.** This research could not confirm that Render offers 26.15.1, how it installs pnpm, or whether its image has libatomic.
-- **The dev container stays on Node 24.14.1.** `docs/environment.md` on the Mac says so. With `.nvmrc` on 26, the container runs a different major from CI and production. Today it already runs a different patch release.
 - **Node 27 is an alternative.** It becomes LTS on 2027-10-20 and stays Active LTS until 2030-04-30 ([schedule.json](https://github.com/nodejs/Release/blob/main/schedule.json)). Waiting for it saves one upgrade. It also leaves the app on a security-only line for ten more months, with six months between Node 27's LTS start and Node 24's end of life. Upgrading to 26 soon costs less than that wait.
 
 ## Lines a Node 26 upgrade changes
 
-| File | Line | Now | After |
-| --- | --- | --- | --- |
-| `.nvmrc` | 1 | `24.22.1` | `26.15.1`, or the newest 26.x on the day |
-| `package.json` | 43 | `"node": ">=22.12.0 <25"` | `"node": ">=22.12.0 <27"` |
-| `README.md` | 17 | `` \| Runtime \| Node 24 (pinned in `.nvmrc`) \| `` | `` \| Runtime \| Node 26 (pinned in `.nvmrc`) \| `` |
-| `README.md` | 27 | `You need Node 24, a MongoDB database (a free Atlas cluster works) and the API keys` | `You need Node 26, a MongoDB database (a free Atlas cluster works) and the API keys` |
-| `CLAUDE.md` | none | It names no Node version. | No change. |
-| `.github/workflows/ci.yml` | none | Line 34 is `node-version-file: .nvmrc`. | No change. CI reads the new `.nvmrc`. |
+This table is written against the end state of [the pnpm plan](../pnpm-migration/plan.md), because wave 4 changes some of these files first. Wave 4 adds a "Package manager" row to the README after line 17, adds `pnpm 12` to the README's "You need Node 24" sentence, adds `packageManager` to `package.json` and adds `pnpm/action-setup` to `ci.yml`. Those additions move line numbers, so the table gives the text to find, not a line number. Re-check each line at wave 5 against the merged pnpm change.
 
-The `engines` change keeps the rule from commit `ec0292b`. The floor is the lowest version the dependencies accept, set by sanitize-html. The ceiling sits below the next major line, so an untested major can't arrive unannounced. pnpm only warns when the running Node doesn't match the project's `engines.node`, because `engineStrict` is off by default ([pnpm `engines`](https://github.com/pnpm/pnpm.io/blob/main/docs/package_json.md#engines), [pnpm `engineStrict`](https://github.com/pnpm/pnpm.io/blob/main/docs/settings/cli.md#enginestrict)). So the container's Node 24 keeps installing with either range.
+| File | Find | Replace with |
+| --- | --- | --- |
+| `.nvmrc` | `24.22.1`, or `24.24.0` after the bump in the recommendation | `26.15.1`, or the newest 26.x on the day |
+| `package.json` | `"node": ">=22.12.0 <25"` | `"node": ">=22.12.0 <27"` |
+| `README.md` | `` \| Runtime \| Node 24 (pinned in `.nvmrc`) \| `` | `` \| Runtime \| Node 26 (pinned in `.nvmrc`) \| `` |
+| `README.md` | `You need Node 24, pnpm 12, a MongoDB database (a free Atlas cluster works) and the` | `You need Node 26, pnpm 12, a MongoDB database (a free Atlas cluster works) and the` |
+| `CLAUDE.md` | Nothing. It names no Node version. | No change. |
+| `.github/workflows/ci.yml` | `node-version-file: .nvmrc` | No change. CI reads the new `.nvmrc`. |
 
-Two more documents name the Node version. Both are optional changes for the owner.
+The `engines` change keeps the rule from commit `ec0292b`. The floor is the lowest version the dependencies accept, set by sanitize-html. The ceiling sits below the next major line, so an untested major can't arrive unannounced. pnpm only warns when the running Node doesn't match the project's `engines.node`, because `engineStrict` is off by default ([pnpm `engines`](https://github.com/pnpm/pnpm.io/blob/main/docs/package_json.md#engines), [pnpm `engineStrict`](https://github.com/pnpm/pnpm.io/blob/main/docs/settings/cli.md#enginestrict)). So a machine still on Node 24 keeps installing with either range.
+
+Three more documents name the Node version. None of them needs a change for the upgrade to work.
 
 - `docs/security-audit/audit-summary.md` line 21 is `` | Node on Render | 14, end of life, unpinned | 24, pinned in `.nvmrc` | ``. It records the state after the 2026 audit, so it can stay as it is.
+- `docs/security-audit/security-audit.md` lines 728 and 935 name `24.14.1` and the `<25` range. They are the audit's historical record, so they stay as they are.
 - `docs/environment.md` on the Mac says `.nvmrc` pins `24.22.1`. It also says "Node 26 is still 'Current' until it enters LTS", which stopped being true on 2026-10-28.
 
 ## Open questions
