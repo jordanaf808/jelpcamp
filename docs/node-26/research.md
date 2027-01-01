@@ -77,7 +77,7 @@ Since Node 25, the official Linux binaries are linked against libatomic. Some di
 - Corepack still exists as an npm package. [Its README](https://github.com/nodejs/corepack#how-to-install) says it ships with Node "from version 14.19.0 up to (but not including) 25.0.0", and gives `npm install -g corepack` for later versions.
 - The vote record gives the result and the options, not the reasons. I found no TSC document that states them.
 
-For this app, any command that runs `corepack` fails on Node 26 unless something installs Corepack first. The pnpm plan already pins pnpm without Corepack. CI installs it with `pnpm/action-setup`, and Render runs it through `npx` ([pnpm plan, step 7](../pnpm-migration/plan.md#7-update-render)). So the pnpm setup doesn't change when Node moves to 26. Render's `npx` needs npm, and Node 26 still ships npm. [26.14.0](https://github.com/nodejs/node/releases/tag/v26.14.0) upgraded it to 11.21.3. pnpm 12 supports Node 26, according to [pnpm's compatibility table](https://github.com/pnpm/pnpm.io/blob/main/docs/installation.md#compatibility).
+For this app, any command that runs `corepack` fails on Node 26 unless something installs Corepack first. The pnpm plan already pins pnpm without Corepack. CI installs it with `pnpm/action-setup` ([pnpm plan, step 5](../pnpm-migration/plan.md#5-update-ci)), and Render runs it through `npx` ([pnpm plan, step 7](../pnpm-migration/plan.md#7-update-render)). So the pnpm setup doesn't change when Node moves to 26. Render's `npx` needs npm, and Node 26 still ships npm. [26.14.0](https://github.com/nodejs/node/releases/tag/v26.14.0) upgraded it to 11.21.3. pnpm 12 supports Node 26, according to [pnpm's compatibility table](https://github.com/pnpm/pnpm.io/blob/main/docs/installation.md#compatibility).
 
 ## Every dependency accepts Node 26, and the checks pass on it
 
@@ -136,7 +136,7 @@ This run differs from CI and Render in three ways.
 
 - The Node binary was the Docker Hardened Images Debian package `nodejs-26` 26.15.1 for arm64, not the official x64 binary that `actions/setup-node` and Render use.
 - `node_modules` was installed by npm on Node 24.22.1, not by a fresh install on Node 26. No package in it has a native `.node` addon, so a fresh install shouldn't differ.
-- `node_modules` had npm's flat layout. Wave 5 runs on pnpm's layout, where each package sees only the dependencies it declares. This run is weaker evidence for that layout than the wave 5 CI run will be.
+- `node_modules` had npm's flat layout. Wave 5 runs on pnpm's layout, which differs. The root project sees only the dependencies it declares, and the other packages are hoisted into `node_modules/.pnpm/node_modules`, which pnpm does by default ([pnpm `hoist`](https://github.com/pnpm/pnpm.io/blob/main/docs/settings/node-modules.md#hoist)). This run is weaker evidence for that layout than the wave 5 CI run will be.
 - The audit step didn't run, because the package has no npm or pnpm. By wave 5 the step is `pnpm audit --audit-level high`, as [the pnpm plan's CI step](../pnpm-migration/plan.md#5-update-ci) says.
 
 ## Render is the unknown
