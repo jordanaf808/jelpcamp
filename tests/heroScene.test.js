@@ -115,7 +115,9 @@ test('the hero has no pin hint', () => {
 // and its form. A pin's click (or Enter or Space on a focused pin) fires
 // `wandur-activity`; the script must set the select and submit the form the
 // way the Search button does, so the form's own submit handling still runs.
-const runHeroSearch = () => {
+// Like a real <select>, the stand-in reads '' after it is set to a value none
+// of its options has.
+const runHeroSearch = (options) => {
 	const listeners = {}
 	const form = {
 		submits: 0,
@@ -126,7 +128,16 @@ const runHeroSearch = () => {
 			throw new Error('submit() skips validation and submit events')
 		},
 	}
-	const activity = {value: '', form}
+	let selected = ''
+	const activity = {
+		get value() {
+			return selected
+		},
+		set value(next) {
+			selected = options.includes(next) ? next : ''
+		},
+		form,
+	}
 	const document = {
 		querySelector: (selector) => (selector === 'wandur-campsite' ? {} : null),
 		getElementById: (id) => (id === 'search-activities' ? activity : null),
@@ -143,7 +154,7 @@ const runHeroSearch = () => {
 }
 
 test('a pin sets the Activity and submits the search form', () => {
-	const {listeners, activity, form} = runHeroSearch()
+	const {listeners, activity, form} = runHeroSearch(['', '9', '14'])
 	assert.strictEqual(typeof listeners['wandur-activity'], 'function')
 	listeners['wandur-activity']({detail: {value: '9', label: 'Camping'}})
 	assert.strictEqual(activity.value, '9')
@@ -153,6 +164,35 @@ test('a pin sets the Activity and submits the search form', () => {
 	listeners['wandur-activity']({detail: {value: '9', label: 'Camping'}})
 	assert.strictEqual(activity.value, '9')
 	assert.strictEqual(form.submits, 2)
+})
+
+test('a pin whose value the Activity select lacks submits nothing', () => {
+	const {listeners, activity, form} = runHeroSearch(['', '14'])
+	listeners['wandur-activity']({detail: {value: '9', label: 'Camping'}})
+	assert.strictEqual(activity.value, '')
+	assert.strictEqual(form.submits, 0)
+})
+
+// The guard above keeps a missing option from running an unfiltered search,
+// but the pin would then do nothing. Every pin needs its option.
+test("every pin's value is an option of the Activity select", async () => {
+	const res = await request(app).get('/js/wandurCampsite.js')
+	assert.strictEqual(res.status, 200)
+	const pins = res.text.match(/const PINS = \[([\s\S]*?)\n\t\]/)
+	assert.ok(pins, 'wandurCampsite.js should define PINS')
+	const values = [...pins[1].matchAll(/\bvalue: '([^']+)'/g)].map(([, v]) => v)
+	assert.strictEqual(values.length, 5, values.join(', '))
+
+	const select = html.match(
+		/<select\b[^>]*id="search-activities"[^>]*>([\s\S]*?)<\/select>/,
+	)
+	assert.ok(select, 'the hero form should have the Activity select')
+	const options = new Set(
+		[...select[1].matchAll(/<option value="([^"]*)"/g)].map(([, v]) => v),
+	)
+	for (const value of values) {
+		assert.ok(options.has(value), `no <option value="${value}">`)
+	}
 })
 
 test('the pins are plain buttons, with no pressed state', async () => {

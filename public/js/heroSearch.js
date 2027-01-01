@@ -3,11 +3,16 @@
 // pin's value and submits the form, as the Search button does. Enter and
 // Space on a focused pin fire the same click.
 ;(() => {
+	const scene = document.querySelector('wandur-campsite')
 	const activity = document.getElementById('search-activities')
-	if (!document.querySelector('wandur-campsite') || !activity) return
+	const form = activity?.form
+	if (!scene || !form) return
 
 	document.addEventListener('wandur-activity', (e) => {
 		activity.value = e.detail.value
-		activity.form.requestSubmit()
+		// A value with no <option> leaves the select empty, and the search
+		// would run with no activity.
+		if (activity.value !== e.detail.value) return
+		form.requestSubmit()
 	})
 })()
