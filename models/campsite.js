@@ -2,7 +2,9 @@ const mongoose = require('mongoose')
 //SCHEMA SETUP:
 const campsiteSchema = new mongoose.Schema({
 	name: String,
-	id: Number,
+	// RIDB's FacilityID. A String, because Activity Pass ids have letters
+	// (AP25987). scripts/migrate-campsite-ids.js converts stored numbers.
+	id: String,
 	// From RIDB, for the favorites page. Campsites saved before these existed
 	// get them on their next visit (routes/campsites.js).
 	state: String,

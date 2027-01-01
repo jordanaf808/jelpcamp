@@ -111,10 +111,13 @@ const assertMapboxContract = (res) => {
 		assert.strictEqual(typeof lat, 'number')
 		assert.strictEqual(typeof feature.properties.title, 'string')
 		assert.strictEqual(typeof feature.properties.type, 'string')
-		assert.ok(feature.id, 'a feature needs its facility id for the popup link')
+		assert.ok(
+			feature.properties.id,
+			'a feature needs its facility id for the popup link',
+		)
 	}
 	assert.deepStrictEqual(
-		campsites.features.map((feature) => feature.id),
+		campsites.features.map((feature) => feature.properties.id),
 		['233115', '900001', '900002'],
 	)
 

@@ -114,7 +114,7 @@ map.on('load', function () {
 		var coordinates = e.features[0].geometry.coordinates.slice()
 		const name = e.features[0].properties.title
 		const type = e.features[0].properties.type
-		const id = e.features[0].id
+		const id = e.features[0].properties.id
 		const geo = e.features[0].geometry.coordinates
 
 		// Ensure that if the map is zoomed out such that
@@ -124,8 +124,8 @@ map.on('load', function () {
 			coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360
 		}
 
-		// Styled in public/stylesheets/campsites.css. data-campsites is lower
-		// case, so the CSS sets the name and type in capitals.
+		// Styled in public/stylesheets/campsites.css, which sets the name and
+		// type in capitals.
 		const content = document.createElement('div')
 		content.className = 'map-popup__body'
 
@@ -133,7 +133,7 @@ map.on('load', function () {
 		title.className = 'map-popup__name'
 		title.textContent = name
 
-		// e.g. "campground · 48.80°N 113.67°W"
+		// e.g. "Campground · 48.80°N 113.67°W"
 		const meta = document.createElement('p')
 		meta.className = 'map-popup__meta'
 		meta.textContent =

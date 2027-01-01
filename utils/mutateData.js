@@ -66,13 +66,20 @@ const mutateData = (data) => {
 			lat: item.GEOJSON.COORDINATES[1],
 			lng: item.GEOJSON.COORDINATES[0],
 		}))
+	// Mapbox reads GeoJSON's lower-case geometry keys, where RIDB sends TYPE
+	// and COORDINATES. The id goes in properties: Mapbox drops a feature's
+	// top-level id unless it is a number, and Activity Pass ids (AP25987) are
+	// not.
 	const mapData = recData.map((item) => ({
 		properties: {
+			id: item.FacilityID,
 			title: item.FacilityName,
 			type: item.FacilityTypeDescription,
 		},
-		geometry: item.GEOJSON,
-		id: item.FacilityID,
+		geometry: {
+			type: item.GEOJSON.TYPE,
+			coordinates: item.GEOJSON.COORDINATES,
+		},
 	}))
 	return {recData, mapData}
 }

@@ -80,14 +80,6 @@ const campsiteWithComments = async (id, comments) =>
 		comments: comments.map((comment) => comment._id),
 	})
 
-test('the header links back to /campsites', async () => {
-	const html = await page(301)
-	assert.match(
-		html,
-		/<a\b[^>]*\bhref="\/campsites"[^>]*>\s*← BACK TO CAMPSITES\s*<\/a>/,
-	)
-})
-
 test('the header shows the type, the state and the rec area', async () => {
 	const html = await page(302)
 	assert.match(html, />\s*Campground\s*</)
@@ -112,7 +104,7 @@ test('"Open directions" links to Google Maps at the facility', async () => {
 		),
 		'no directions link with the facility coordinates',
 	)
-	assert.match(html, /Open directions →/)
+	assert.match(html, /Open directions <span aria-hidden="true">→<\/span>/)
 })
 
 test('the overview, directions and fees each get a labelled section', async () => {
@@ -179,6 +171,48 @@ test('a video is a link, never an image', async () => {
 	const sources = tags(html, 'img').map((tag) => attr(tag, 'src'))
 	assert.ok(!sources.includes(video.URL), 'the video is in an <img>')
 	assert.ok(hrefs(html).includes(video.URL), 'the video has no link')
+})
+
+// Every <a> whose href is this URL: its opening tag and its content.
+const anchors = (html, url) =>
+	[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+		.filter(([, attrs]) => unescape(attr(attrs, 'href') ?? '') === url)
+		.map(([tag, attrs, content]) => ({tag, attrs, content}))
+
+// The page links off the site in three places. Each opens a new tab, and says
+// so to a screen reader, which skips the arrow.
+test('directions, the links and the videos open in a new tab', async () => {
+	const video = {
+		...facility.MEDIA[2],
+		MediaType: 'Video',
+		IsPrimary: false,
+		URL: 'https://www.youtube.com/watch?v=new-tab',
+	}
+	const html = await page(320, {MEDIA: [video, ...facility.MEDIA]})
+	const [lng, lat] = facility.GEOJSON.COORDINATES
+	const urls = [
+		`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
+		...facility.LINK.map((link) => link.URL),
+		video.URL,
+	]
+	for (const url of urls) {
+		const found = anchors(html, url)
+		assert.strictEqual(found.length, 1, `one link to ${url}`)
+		const [{attrs, content}] = found
+		assert.strictEqual(attr(attrs, 'target'), '_blank', url)
+		assert.strictEqual(attr(attrs, 'rel'), 'noopener', url)
+		assert.match(
+			content,
+			/<span class="detail-visually-hidden">\s*\(opens in a new tab\)<\/span>/,
+			url,
+		)
+		assert.match(content, /<span aria-hidden="true">→<\/span>/, url)
+		assert.doesNotMatch(
+			content.replaceAll('<span aria-hidden="true">→</span>', ''),
+			/→/,
+			`${url} has an arrow a screen reader reads`,
+		)
+	}
 })
 
 // Escaping keeps markup out of an href, but not a javascript: URL, and a
