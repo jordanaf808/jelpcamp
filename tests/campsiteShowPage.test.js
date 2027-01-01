@@ -80,14 +80,6 @@ const campsiteWithComments = async (id, comments) =>
 		comments: comments.map((comment) => comment._id),
 	})
 
-test('the header links back to /campsites', async () => {
-	const html = await page(301)
-	assert.match(
-		html,
-		/<a\b[^>]*\bhref="\/campsites"[^>]*>\s*← BACK TO CAMPSITES\s*<\/a>/,
-	)
-})
-
 test('the header shows the type, the state and the rec area', async () => {
 	const html = await page(302)
 	assert.match(html, />\s*Campground\s*</)

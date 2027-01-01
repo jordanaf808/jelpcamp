@@ -15,17 +15,6 @@
 	border-bottom: 1px solid var(--line);
 }
 
-.detail-hero__back {
-	align-self: flex-start;
-	font: 500 var(--fs-mono) / 1.2 var(--font-mono);
-	letter-spacing: 0.1em;
-	color: var(--sage);
-}
-
-.detail-hero__back:hover {
-	color: var(--text);
-}
-
 .detail-hero__row {
 	display: flex;
 	justify-content: space-between;
