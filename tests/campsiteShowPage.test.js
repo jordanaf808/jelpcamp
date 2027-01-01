@@ -104,7 +104,7 @@ test('"Open directions" links to Google Maps at the facility', async () => {
 		),
 		'no directions link with the facility coordinates',
 	)
-	assert.match(html, /Open directions →/)
+	assert.match(html, /Open directions <span aria-hidden="true">→<\/span>/)
 })
 
 test('the overview, directions and fees each get a labelled section', async () => {
@@ -180,7 +180,7 @@ const anchors = (html, url) =>
 		.map(([tag, attrs, content]) => ({tag, attrs, content}))
 
 // The page links off the site in three places. Each opens a new tab, and says
-// so to a screen reader.
+// so to a screen reader, which skips the arrow.
 test('directions, the links and the videos open in a new tab', async () => {
 	const video = {
 		...facility.MEDIA[2],
@@ -205,6 +205,12 @@ test('directions, the links and the videos open in a new tab', async () => {
 			content,
 			/<span class="detail-visually-hidden">\s*\(opens in a new tab\)<\/span>/,
 			url,
+		)
+		assert.match(content, /<span aria-hidden="true">→<\/span>/, url)
+		assert.doesNotMatch(
+			content.replaceAll('<span aria-hidden="true">→</span>', ''),
+			/→/,
+			`${url} has an arrow a screen reader reads`,
 		)
 	}
 })
