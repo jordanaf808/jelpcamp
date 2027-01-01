@@ -1,0 +1,58 @@
+{
+	"ACTIVITY": [],
+	"CAMPSITE": [],
+	"EVENT": [],
+	"Enabled": true,
+	"FACILITYADDRESS": [],
+	"FacilityAccessibilityText": "",
+	"FacilityAdaAccess": "",
+	"FacilityDescription": "<p>Wheatland Park is a camping facility that offers access to the lower end of the Pomme de Terre Pomme Arm of the Lake. This area offers overnight camping, boat ramp and courtesy loading dock, a swim beach, shower houses, picnic shelters and two playgrounds. Camping is allowed but is bought separately. Visitors will be able to purchase a day-use pass for $5.00 to launch boats from this ramp and access the beach. Annual Day-Use and America the Beautiful passes will also be honored at this location and must be properly displayed. This day-use area is open to the public year-round but only charges fees to use the beach from April 16th through September 30th and the boat ramp from March 1st through November 30th. This day use fee will be valid for the day of purchase at other recreational areas at Pomme de Terre Lake. </p><p>Parking at this location is available on a first -come, first-serve basis and not guaranteed. Once on-site, follow the posted instructions. It is recommended to download the free <a href=\"http://Recreation.gov\" rel=\"nofollow\">http://Recreation.gov</a> mobile app prior to your arrival as some remote areas have limited or no cellular service: <a href=\"https://www.recreation.gov/mobile-app\" rel=\"nofollow\">https://www.recreation.gov/mobile-app</a> </p><p>Day Use passes are purchasable at Wheatland beach April 16th - September 30th and Wheatland boat ramp March 1st - November 30th. </p><p>Separate fees apply for overnight camping. For camping visit: <a href=\"https://www.recreation.gov/camping/campgrounds/233672\" rel=\"nofollow\">https://www.recreation.gov/camping/campgrounds/233672</a></p>\n",
+	"FacilityDirections": "",
+	"FacilityEmail": "",
+	"FacilityID": "AP25987",
+	"FacilityLatitude": 37.876932,
+	"FacilityLongitude": -93.373935,
+	"FacilityMapURL": "",
+	"FacilityName": "Wheatland Park Day Use",
+	"FacilityPhone": "",
+	"FacilityReservationURL": "",
+	"FacilityTypeDescription": "Activity Pass",
+	"FacilityUseFeeDescription": "",
+	"GEOJSON": {
+		"COORDINATES": [-93.373935, 37.876932],
+		"TYPE": "Point"
+	},
+	"Keywords": "",
+	"LINK": [],
+	"LastUpdatedDate": "2026-12-29",
+	"LegacyFacilityID": "",
+	"MEDIA": [],
+	"ORGANIZATION": [
+		{
+			"LastUpdatedDate": "2018-06-26",
+			"OrgAbbrevName": "USACE",
+			"OrgID": "130",
+			"OrgImageURL": "uasce.gif",
+			"OrgJurisdictionType": "State",
+			"OrgName": "US Army Corps of Engineers",
+			"OrgParentID": "162",
+			"OrgType": "Federal Agency",
+			"OrgURLAddress": "http://www.usace.army.mil",
+			"OrgURLText": ""
+		}
+	],
+	"OrgFacilityID": "",
+	"PERMITENTRANCE": [],
+	"ParentOrgID": "130",
+	"ParentRecAreaID": "272",
+	"RECAREA": [
+		{
+			"RecAreaID": "272",
+			"RecAreaName": "Pomme De Terre Lake",
+			"ResourceLink": "http://localhost:3000/api/v1/recareas/272"
+		}
+	],
+	"Reservable": true,
+	"StayLimit": "",
+	"TOUR": []
+}
