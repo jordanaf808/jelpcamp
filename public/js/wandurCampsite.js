@@ -1,5 +1,5 @@
-// <wandur-campsite>: the campsite scene in the homepage hero
-// (views/campsites/index.ejs), from design mockup 1c.
+// <wandur-campsite>: the campsite scene in the list pages' hero
+// (views/partials/landingHero.ejs), from design mockup 1c.
 //
 // Five pins search by activity. A click fires a bubbling, composed
 // `wandur-activity` event with {value, label}, and heroSearch.js sets the

@@ -1,4 +1,4 @@
-// Turns a pin in the homepage hero's scene (<wandur-campsite>,
+// Turns a pin in the list pages' hero scene (<wandur-campsite>,
 // wandurCampsite.js) into a search: it sets the search form's Activity to the
 // pin's value and submits the form, as the Search button does. Enter and
 // Space on a focused pin fire the same click.

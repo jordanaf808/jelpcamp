@@ -57,7 +57,7 @@
 	}
 }
 
-/* The scene hero, on the homepage only (design mockup 1c). Below 900px it is
+/* The scene hero, on both list pages (design mockup 1c). Below 900px it is
    the camo hero above: the scene and its shade are hidden, and
    wandurCampsite.js loads nothing. Layers, bottom to top: the topo texture
    (::before), the scene's canvas, the shade (::after), the text and the

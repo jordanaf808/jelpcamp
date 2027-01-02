@@ -195,11 +195,16 @@ test('every page has the site title, and the nav has no tagline', () => {
 	}
 })
 
-// Both list pages share the hero copy. The test login moved to the login
-// page, and the data source line went with it.
-test('the list pages show the hero copy, and no test login or source line', () => {
+// Both list pages share the scene hero and its copy (landingHero.ejs). The
+// test login moved to the login page, and the data source line went with it.
+test('the list pages show the scene hero and its copy, and no test login or source line', () => {
 	for (const path of ['/campsites', '/campsites/search']) {
 		const {text} = pages[path]
+		assert.strictEqual(
+			count(text, /<header class="landing-hero landing-hero--scene camo">/g),
+			1,
+			`${path}: the scene hero`,
+		)
 		const hero = text.match(/<div class="landing-hero__text">([\s\S]*?)<\/div>/)
 		assert.ok(hero, `${path}: the hero text`)
 		const copy = [
