@@ -15,6 +15,7 @@ const Campsite = require('../models/campsite')
 const Comment = require('../models/comment')
 const User = require('../models/user')
 const facility = require('./fixtures/ridb-facility-233115-full.json')
+const list = require('./fixtures/ridb-facilities-list-full.json')
 
 let agent
 let commentId
@@ -55,6 +56,10 @@ test.before(async () => {
 		.get('/api/v1/facilities/2')
 		.query({full: 'true'})
 		.reply(200, {...facility, FacilityID: '2'})
+	nock('https://ridb.recreation.gov')
+		.get('/api/v1/facilities')
+		.query({query: 'inline', limit: '25', sort: 'Date', full: 'true'})
+		.reply(200, list)
 })
 
 test.after(async () => {
@@ -94,3 +99,12 @@ for (const {name, path, todo} of PAGES) {
 		},
 	)
 }
+
+// The results page has the search form and the scene hero, whose scripts
+// load by src. It has no validated form, so no validateForms.js.
+test('/campsites/search ships no inline script', async () => {
+	const res = await agent.get('/campsites/search?search=inline')
+	assert.strictEqual(res.status, 200)
+	assert.deepStrictEqual(res.text.match(INLINE_SCRIPT) ?? [], [])
+	assert.match(res.text, /<script src="\/js\/heroSearch\.js" defer><\/script>/)
+})

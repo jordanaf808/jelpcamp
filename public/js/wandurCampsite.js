@@ -1,16 +1,16 @@
-// <wandur-campsite>: the campsite scene in the homepage hero
-// (views/campsites/index.ejs), from design mockup 1c.
+// <wandur-campsite>: the campsite scene in the list pages' hero
+// (views/partials/landingHero.ejs), from design mockup 1c.
 //
-// Five pins set the search form's Activity. A click toggles `active` and fires
-// a bubbling, composed `wandur-activity` event with {value, label}.
-// heroSearch.js keeps the dropdown and `active` in step.
+// Five pins search by activity. A click fires a bubbling, composed
+// `wandur-activity` event with {value, label}, and heroSearch.js sets the
+// search form's Activity and submits the form.
 //
 // From 900px the element shows a still of the scene (the <picture> the view
 // puts inside it) with the pins over it. With motion allowed, after page
 // load, it imports three.js and the live scene (data-three-src,
 // data-scene-src) and fades the live scene in over the still. Without WebGL
 // or if an import fails, the still stays. The pins are one set of buttons
-// throughout, so focus, pressed state and tab order survive a start or stop.
+// throughout, so focus and tab order survive a start or stop.
 ;(() => {
 	if (customElements.get('wandur-campsite')) return
 
@@ -46,18 +46,13 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 .pins{position:absolute;inset:0;z-index:3;pointer-events:none}
 .pin{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;will-change:transform}
 .pin[hidden]{display:none}
-.label{padding:6px 9px;border:1px solid var(--line-3);background:var(--surface-2);color:var(--text);font:500 var(--fs-mono-xs)/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:background-color .2s,border-color .2s,color .2s}
+.label{padding:6px 9px;border:1px solid var(--line-3);background:var(--surface-2);color:var(--text);font:500 var(--fs-mono-xs)/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:border-color .2s}
 .stem{width:1px;height:16px;background:rgba(201,212,160,.55)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 3px rgba(201,212,160,.22)}
 .pin:hover .label{border-color:var(--sage)}
 .pin:focus-visible{outline:none}
 .pin:focus-visible .label{outline:2px solid var(--accent);outline-offset:2px}
-.pin[aria-pressed="true"]:focus-visible .label{outline-color:var(--text)}
-.pin[aria-pressed="true"] .label{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.pin[aria-pressed="true"] .dot{background:var(--accent);box-shadow:0 0 0 4px rgba(232,121,43,.3)}
-.pin[aria-pressed="true"] .stem{background:var(--accent)}
-@media (prefers-reduced-motion:reduce){.label{transition:none}}
-@media (forced-colors:active){.pin[aria-pressed="true"] .label{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}}`
+@media (prefers-reduced-motion:reduce){.label{transition:none}}`
 
 	const pageLoaded = new Promise((resolve) => {
 		if (document.readyState === 'complete') resolve()
@@ -65,8 +60,6 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 	})
 
 	class WandurCampsite extends HTMLElement {
-		static observedAttributes = ['active']
-
 		constructor() {
 			super()
 			this._root = this.attachShadow({mode: 'open'})
@@ -81,8 +74,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 
 		connectedCallback() {
 			this.setAttribute('role', 'group')
-			this.setAttribute('aria-label', 'Pick an activity')
-			this._syncPins()
+			this.setAttribute('aria-label', 'Search by activity')
 			this._resize = new ResizeObserver(() => this._layout())
 			this._resize.observe(this)
 			this._layout()
@@ -99,37 +91,23 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
 			this._stopLive()
 		}
 
-		attributeChangedCallback() {
-			this._syncPins()
-		}
-
 		_makePin({value, label}) {
 			const button = document.createElement('button')
 			button.type = 'button'
 			button.className = 'pin'
-			button.dataset.value = value
 			button.hidden = true
 			button.innerHTML = PIN_PARTS
 			button.firstChild.textContent = label
 			button.addEventListener('click', () => {
-				const next = this.getAttribute('active') === value ? '' : value
-				this.setAttribute('active', next)
 				this.dispatchEvent(
 					new CustomEvent('wandur-activity', {
-						detail: {value: next, label},
+						detail: {value, label},
 						bubbles: true,
 						composed: true,
 					}),
 				)
 			})
 			return button
-		}
-
-		_syncPins() {
-			const active = this.getAttribute('active') || ''
-			for (const pin of this._pins) {
-				pin.setAttribute('aria-pressed', String(pin.dataset.value === active))
-			}
 		}
 
 		_layout() {

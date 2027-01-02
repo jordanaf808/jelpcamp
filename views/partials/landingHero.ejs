@@ -1,0 +1,46 @@
+<%#
+  The scene hero (design mockup 1c), on both list pages: the index and the
+  search results. From 900px up, the campsite scene fills the header behind
+  the text, and a pin sets the form's Activity and submits the search
+  (heroSearch.js), keeping the keyword and state already in the form. Below
+  900px the scene is hidden and the camo hero shows. The scene comes after
+  the text, so a screen reader meets the headline before the pins; CSS layers
+  it behind.
+%>
+<header class="landing-hero landing-hero--scene camo">
+  <div class="landing-hero__text">
+    <p class="eyebrow">Welcome to WANDUR.</p>
+    <h1 class="landing-hero__title">Find a new adventure.</h1>
+    <p class="landing-hero__lead">Search every recreational activity on US federal land.</p>
+    <p class="landing-hero__intro">
+      Use the Keyword, Activity, and/or State option to help you find the right
+      adventure, or select a facility from the map below! Sign up to save your
+      favorites and share your comments!
+    </p>
+  </div>
+  <wandur-campsite
+    class="landing-hero__scene"
+    data-three-src="/vendor/three/three.module.js"
+    data-scene-src="/js/campsiteLive.mjs"
+  >
+    <%# The still. Below 900px no source matches, so a phone loads only the
+        1x1 placeholder. %>
+    <picture class="landing-hero__still">
+      <source
+        media="(min-width: 900px)"
+        srcset="/images/hero-scene/hero-still-2560.webp 2560w, /images/hero-scene/hero-still-3840.webp 3840w"
+        sizes="min(153vw, 2570px)"
+      />
+      <img
+        src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+        alt=""
+        width="2560"
+        height="1673"
+        fetchpriority="high"
+      />
+    </picture>
+  </wandur-campsite>
+  <%- include("./searchForm") %>
+</header>
+<script src="/js/wandurCampsite.js" defer></script>
+<script src="/js/heroSearch.js" defer></script>

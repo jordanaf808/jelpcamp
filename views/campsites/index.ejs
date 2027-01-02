@@ -1,61 +1,13 @@
 <%- include("../partials/header", {stylesheets: ['/stylesheets/campsites.css']}) %>
 
-<%#
-  The scene hero (design mockup 1c). From 900px up, the campsite scene fills
-  the header behind the text, and its pins set the form's Activity
-  (heroSearch.js). Below 900px the scene is hidden and the camo hero shows,
-  as on the results page. The scene comes after the text, so a screen reader
-  meets the headline and the hint before the pins; CSS layers it behind.
-%>
-<header class="landing-hero landing-hero--scene camo">
-  <div class="landing-hero__text">
-    <p class="eyebrow">Welcome to WANDUR.</p>
-    <h1 class="landing-hero__title">Find a new adventure.</h1>
-    <p class="landing-hero__intro">
-      Use the Keyword, Activity, and/or State option to help you find the right
-      adventure, or select a facility from the map below! Sign up to save your
-      favorites and share your comments!
-    </p>
-    <p class="landing-hero__hint"><span class="landing-hero__hint-dot"></span>Pick a spot in the scene to set the activity</p>
-  </div>
-  <wandur-campsite
-    class="landing-hero__scene"
-    data-three-src="/vendor/three/three.module.js"
-    data-scene-src="/js/campsiteLive.mjs"
-  >
-    <%# The still. Below 900px no source matches, so a phone loads only the
-        1x1 placeholder. %>
-    <picture class="landing-hero__still">
-      <source
-        media="(min-width: 900px)"
-        srcset="/images/hero-scene/hero-still-2560.webp 2560w, /images/hero-scene/hero-still-3840.webp 3840w"
-        sizes="min(153vw, 2570px)"
-      />
-      <img
-        src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-        alt=""
-        width="2560"
-        height="1673"
-        fetchpriority="high"
-      />
-    </picture>
-  </wandur-campsite>
-  <%- include("../partials/searchForm") %>
-</header>
-<script src="/js/wandurCampsite.js" defer></script>
-<script src="/js/heroSearch.js" defer></script>
-
-<div class="landing-notes">
-  <p>Test login — user: <span class="landing-notes__value">elmer</span> | password: <span class="landing-notes__value">fudd</span></p>
-  <p>Source: Recreation Information Database (R.I.D.B.)</p>
-</div>
+<%- include("../partials/landingHero") %>
 
 <%- include("../partials/campsiteMap") %>
 
 <section class="facility-list" aria-labelledby="facility-list-title">
   <div class="facility-list__head">
     <h2 class="facility-list__title" id="facility-list-title">Latest facilities</h2>
-    <p class="facility-list__meta">Hiking · sorted by date · <%= recData.length %> <%= recData.length === 1 ? 'result' : 'results' %></p>
+    <p class="facility-list__meta"><%= searchParams.activityLabel %> · sorted by date · <%= recData.length %> <%= recData.length === 1 ? 'result' : 'results' %></p>
   </div>
   <div class="facility-grid">
     <% for (const facility of recData) { %>

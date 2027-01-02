@@ -248,6 +248,31 @@
 	overflow-wrap: anywhere;
 }
 
+/* Login: the demo account */
+
+.account-demo {
+	margin: 0 0 28px;
+	padding: 14px 16px;
+	border: 1px solid var(--line-2);
+	background: var(--bg);
+	font: 400 var(--fs-body-sm) / 1.4 var(--font-body);
+	color: var(--body-2);
+}
+
+.account-demo__title {
+	display: block;
+	margin-bottom: 6px;
+	font: 500 var(--fs-mono-sm) / 1.2 var(--font-mono);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--sage);
+}
+
+.account-demo__value {
+	font-family: var(--font-mono);
+	color: var(--text);
+}
+
 .account-form {
 	display: flex;
 	flex-direction: column;

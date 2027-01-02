@@ -39,7 +39,7 @@ test('/ redirects to /campsites', async () => {
 test('the index asks RIDB for full records and lists each facility it can map', async () => {
 	const ridb = nock(RIDB)
 		.get('/api/v1/facilities')
-		.query({query: 'hiking', limit: '25', full: 'true', sort: 'Date'})
+		.query({activity: '9', limit: '25', full: 'true', sort: 'Date'})
 		.reply(200, list)
 
 	const res = await get('/campsites')
@@ -72,3 +72,29 @@ test('the search asks RIDB for full records', async () => {
 	assert.strictEqual(res.status, 200)
 	assert.ok(ridb.isDone(), `requests never made: ${ridb.pendingMocks()}`)
 })
+
+// A search with Limit results unchosen sends limit= empty. RIDB answers a
+// missing or empty limit with up to 1000 full records, which timed out for
+// hiking. Only the form's own options pass; anything else becomes 25.
+for (const [name, limit] of [
+	['an empty limit', ''],
+	['a limit that is not an option', '1000'],
+	['a missing limit', undefined],
+	['a repeated limit', ['10', '50']],
+]) {
+	test(`the search sends RIDB limit 25 for ${name}`, async () => {
+		const query = `limit-${[limit ?? 'missing'].flat().join('-')}`
+		const ridb = nock(RIDB)
+			.get('/api/v1/facilities')
+			.query({query, activity: '14', limit: '25', sort: 'Date', full: 'true'})
+			.reply(200, list)
+
+		const params = new URLSearchParams({search: query, activities: '14'})
+		for (const value of [limit ?? []].flat()) params.append('limit', value)
+		const res = await get(`/campsites/search?${params}`)
+		assert.strictEqual(res.status, 200)
+		assert.ok(ridb.isDone(), `requests never made: ${ridb.pendingMocks()}`)
+		// The form marks the limit the search used.
+		assert.match(res.text, /<option value="25" selected>/)
+	})
+}

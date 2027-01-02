@@ -1,22 +1,6 @@
 <%- include("../partials/header", {stylesheets: ['/stylesheets/campsites.css']}) %>
 
-<header class="landing-hero camo">
-  <div class="landing-hero__text">
-    <p class="eyebrow">Welcome to WANDUR.</p>
-    <h1 class="landing-hero__title">Find a new adventure.</h1>
-    <p class="landing-hero__intro">
-      Use the Keyword, Activity, and/or State option to help you find the right
-      adventure, or select a facility from the map below! Sign up to save your
-      favorites and share your comments!
-    </p>
-  </div>
-  <%- include("../partials/searchForm") %>
-</header>
-
-<div class="landing-notes">
-  <p>Test login — user: <span class="landing-notes__value">elmer</span> | password: <span class="landing-notes__value">fudd</span></p>
-  <p>Source: Recreation Information Database (R.I.D.B.)</p>
-</div>
+<%- include("../partials/landingHero") %>
 
 <%- include("../partials/campsiteMap") %>
 

@@ -452,12 +452,6 @@ textarea.input {
 	letter-spacing: 0.14em;
 }
 
-.site-nav__tagline {
-	font: 400 var(--fs-mono-sm) var(--font-mono);
-	letter-spacing: 0.08em;
-	color: var(--muted);
-}
-
 .site-nav__menu {
 	display: flex;
 	align-items: center;
@@ -544,12 +538,6 @@ textarea.input {
 	.site-nav.is-open .site-nav__cta {
 		margin-top: 16px;
 		text-align: center;
-	}
-}
-
-@media (max-width: 479px) {
-	.site-nav__tagline {
-		display: none;
 	}
 }
 
