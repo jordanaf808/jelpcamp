@@ -206,6 +206,21 @@ test('a search comes back with its choices selected among the existing options',
 	}
 })
 
+// The index lists RIDB's Camping facilities, 25 at most (routes/campsites.js),
+// and its form starts with the same choices.
+test("the index's form starts with the index's search: Camping, 25 results", () => {
+	const form = formOf(pages.index.text)
+	assert.match(form, /<input\b[^>]*name="search"[^>]*value=""/)
+	const chosen = {activities: 'CAMPING', state: null, limit: '25 results'}
+	for (const [name, label] of Object.entries(chosen)) {
+		const selected = [
+			...selectOf(form, name).matchAll(/<option\b[^>]*\bselected>([^<]*)</g),
+		].map(([, text]) => text)
+		assert.deepStrictEqual(selected, label ? [label] : [], name)
+	}
+	assert.match(mainOf(pages.index.text), /Camping · sorted by date/)
+})
+
 test('the map panel counts the facilities it plots', () => {
 	for (const [path, html] of listPages()) {
 		assert.ok(mainOf(html).includes('MAP · 3 FACILITIES'), path)

@@ -39,7 +39,7 @@ test('/ redirects to /campsites', async () => {
 test('the index asks RIDB for full records and lists each facility it can map', async () => {
 	const ridb = nock(RIDB)
 		.get('/api/v1/facilities')
-		.query({query: 'hiking', limit: '25', full: 'true', sort: 'Date'})
+		.query({activity: '9', limit: '25', full: 'true', sort: 'Date'})
 		.reply(200, list)
 
 	const res = await get('/campsites')

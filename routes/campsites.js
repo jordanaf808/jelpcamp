@@ -34,9 +34,14 @@ axios.defaults.headers = {
 // *** Try to save the response to Local Storage
 // *** Try to use campsite data in mongoDB to populate the homepage map and maybe cards... maybe need description data not in mongoDB.
 
+// The index lists this search, and its form starts with the same choices:
+// Activity 9 is Camping. The values are strings, as a form sends them, so the
+// form can mark its options.
+const DEFAULT_SEARCH = {activity: '9', limit: '25'}
+
 router.get('/', async (req, res) => {
 	// full: true adds each facility's photos, address and parent rec area.
-	const params = {query: 'hiking', limit: 25, full: true, sort: 'Date'} // state: "CA"
+	const params = {...DEFAULT_SEARCH, full: true, sort: 'Date'}
 	const response = await axios.get('/facilities', {
 		params,
 		cache: {ttl: 1800000},
@@ -44,7 +49,12 @@ router.get('/', async (req, res) => {
 	const data = response.data.RECDATA
 	// filter out any data withOUT GEOJSON and separate data for map feature
 	const {recData, mapData} = mutateData(data)
-	res.render('campsites/index', {recData, mapData, mapBox: true})
+	res.render('campsites/index', {
+		recData,
+		mapData,
+		searchParams: DEFAULT_SEARCH,
+		mapBox: true,
+	})
 })
 
 // ==========|   SEARCH  |========== \\
