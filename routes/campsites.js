@@ -38,6 +38,9 @@ axios.defaults.headers = {
 // Activity 9 is Camping. The values are strings, as a form sends them, so the
 // form can mark its options.
 const DEFAULT_SEARCH = {activity: '9', limit: '25'}
+// The search form's Limit options. RIDB answers a missing or empty limit
+// with up to 1000 full records, which can time out.
+const LIMITS = ['10', '25', '50']
 
 router.get('/', async (req, res) => {
 	// full: true adds each facility's photos, address and parent rec area.
@@ -63,7 +66,9 @@ router.get('/search', async (req, res) => {
 	const search = req.query.search
 	const state = req.query.state
 	const activity = req.query.activities
-	const limit = req.query.limit
+	const limit = LIMITS.includes(req.query.limit)
+		? req.query.limit
+		: DEFAULT_SEARCH.limit
 	const searchParams = {
 		query: search,
 		activity,
