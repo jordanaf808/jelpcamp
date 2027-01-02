@@ -71,19 +71,20 @@ The owner set the first five on 2026-12-31. Two of them change in this plan, for
 - A dependency not listed in `allowBuilds` does not run its script. `strictDepBuilds` defaults to `true`, so the install then exits non-zero ([pnpm: strictDepBuilds][pnpm-strict], [pnpm: allowBuilds default behaviour][pnpm-allowbuilds]).
 - `package-lock.json` marks three entries with `hasInstallScript`: the root project, `esbuild` and `mongodb-memory-server`.
 - So an empty allowlist fails every install here with `ERR_PNPM_IGNORED_BUILDS`. The local trial showed this on 12.4.2 and on 12.31.0.
-- Each entry takes `true` or `false`. `false` is a recorded denial ([pnpm: allowBuilds][pnpm-allowbuilds]). Listing both packages as `false` runs no dependency script and lets the install pass. That keeps the owner's intent, no dependency builds, without breaking the install.
+- Each entry takes `true` to allow script execution or `false` to disallow it ([pnpm: allowBuilds][pnpm-allowbuilds]). Listing both packages as `false` runs no dependency script and lets the install pass. That keeps the owner's intent, no dependency builds, without breaking the install.
+- pnpm 12.11.0 added `permissions`, whose `build` entry outranks a package's `allowBuilds` entry ([pnpm: permissions][pnpm-permissions]). This plan keeps `allowBuilds`. pnpm writes build decisions to `allowBuilds` unless the file already has `permissions`, and older pnpm versions read `allowBuilds` too ([pnpm: permissions][pnpm-permissions]).
 - `strictDepBuilds: false` would also let the install pass, with a warning only. This plan does not use it. A new dependency with a script would then install with a warning nobody reads, in place of a failed install.
 - The root `postinstall` is not a dependency build. `pnpm install` runs the `preinstall`, `install`, `postinstall`, `preprepare`, `prepare` and `postprepare` scripts of each project in the workspace ([pnpm: lifecycle scripts][pnpm-lifecycle]). The local trial confirmed it: the three.js files were written even on the runs that failed.
-- esbuild's own install script checks the platform binary and swaps the `bin/esbuild` JavaScript launcher for the binary to save a Node start-up. The launcher finds and runs the binary without that step ([esbuild 0.28.2 install script][esbuild-install]). The root `postinstall` ran `esbuild` with its script denied in every trial.
+- esbuild's own install script checks the platform binary and swaps the `bin/esbuild` JavaScript launcher for the binary to save a Node start-up ([esbuild 0.28.2 install script][esbuild-install]). When the platform package is missing, the script also falls back to an npm install of it, then to a direct download ([esbuild 0.28.2 fallback][esbuild-fallback]). pnpm installed the platform package here, so the launcher found and ran the binary without the script. The root `postinstall` ran `esbuild` with its script denied in every trial.
 - `mongodb-memory-server`'s script downloads `mongod`. `package.json` already disables it with `config.mongodbMemoryServer.disablePostinstall`, so `false` changes nothing. In the local trial the tests reused the binary in `~/.cache/mongodb-binaries`, the path the CI cache saves, and created no `node_modules/.cache`.
 - `ignoreScripts` is a separate setting. It skips lifecycle scripts of the project and its dependencies ([pnpm: ignoreScripts][pnpm-ignorescripts]). This plan leaves it at its default, `false`.
 
 ### Release age
 
 - `minimumReleaseAge` is in minutes. Its default is 1440. It applies to every dependency, transitive ones too ([pnpm: minimumReleaseAge][pnpm-mra]).
-- Set it in `pnpm-workspace.yaml`. The global `config.yaml` may hold it too ([pnpm: configuring][pnpm-configuring]).
+- Set it in `pnpm-workspace.yaml`. The global `config.yaml` may hold it too ([pnpm: global configuration][pnpm-global-config]).
 - Setting it explicitly turns on `minimumReleaseAgeStrict`. pnpm then fails resolution when no version in range is old enough, in place of installing a younger one ([pnpm: minimumReleaseAgeStrict][pnpm-mra-strict]). 1440 is also the default, but the default is not strict. So writing the line changes behaviour.
-- `pnpm install` re-checks every lockfile entry against `minimumReleaseAge` unless `trustLockfile` is `true` ([pnpm: trustLockfile][pnpm-trustlockfile]). A lockfile that pins a version under a day old fails the install until the day passes. [Open question 4](#open-questions) covers what this means for security updates.
+- `pnpm install` re-checks every lockfile entry against `minimumReleaseAge` unless `trustLockfile` is `true` ([pnpm: trustLockfile][pnpm-trustlockfile]). From that, and from strict mode, this plan infers that a lockfile pinning a version under a day old fails the install until the day passes. The docs don't say so in those words. [Open question 4](#open-questions) covers what this means for security updates.
 - The Mac's `~/.npmrc` waits 7 days today. The owner's choice of 1440 shortens that to 1 day for this project.
 
 ### `.npmrc` and `npm_config_*` variables
@@ -102,7 +103,7 @@ The owner set the first five on 2026-12-31. Two of them change in this plan, for
 
 - It queries the registry's `/-/npm/v1/security/advisories/bulk` endpoint. It exits `1` when an advisory at or above the audit level remains ([pnpm: audit][pnpm-audit]).
 - The flag is `--audit-level <severity>`, default `low`. `audit.level` in `pnpm-workspace.yaml` sets the same thing ([pnpm: --audit-level][pnpm-audit-level]).
-- It reports the pinned pnpm too. The lockfile's first document holds the pnpm pin under `packageManagerDependencies` ([pnpm: packageManager][pnpm-pm], [pnpm: lockfile][pnpm-lockfile]). With 12.4.2 pinned, `pnpm audit --audit-level high` failed on `packageManagerDependencies>pnpm`.
+- It reports the pinned pnpm too. The lockfile's first document holds the pnpm pin under `packageManagerDependencies` ([pnpm: packageManager][pnpm-pm], [pnpm: lockfile][pnpm-lockfile]), and `pnpm audit` adds `packageManagerDependencies` to the graph it audits ([pnpm 12.31.0 audit source][pnpm-audit-src]). With 12.4.2 pinned, `pnpm audit --audit-level high` failed on `packageManagerDependencies>pnpm`.
 
 ### The `packageManager` field
 
@@ -137,7 +138,7 @@ On 2027-01-01, in the sandbox (Linux arm64, Node 24.22.1), on copies of `main` a
 | Setup | Result |
 | --- | --- |
 | pnpm 12.4.2, no `allowBuilds` | `pnpm import` passed. `pnpm install --frozen-lockfile` exited 1 with `ERR_PNPM_IGNORED_BUILDS: esbuild@0.28.2, mongodb-memory-server@12.1.0`. The root `postinstall` had already written both three.js files. pnpm added both packages to `pnpm-workspace.yaml` with the placeholder `set this to true or false`. |
-| pnpm 12.31.0, no `allowBuilds` | The same error. The root `postinstall` ran. pnpm wrote no placeholders. |
+| pnpm 12.31.0, no `allowBuilds` | The same error. The root `postinstall` ran. `pnpm-workspace.yaml` gained no placeholders, with or without `--frozen-lockfile`, although the docs say pnpm adds them ([pnpm: allowBuilds][pnpm-allowbuilds]). The reason is unknown, and the plan relies on neither behaviour. |
 | Both packages set to `false`, on 12.4.2 and on 12.31.0 | The install passed. The root `postinstall` wrote both files, so `esbuild` ran without its own script, and pnpm ignored `NPM_CONFIG_IGNORE_SCRIPTS`. |
 | Versions after `pnpm import` | All 284 packages in `package-lock.json` had the same version in `pnpm-lock.yaml`. `pnpm why mongodb` showed one version, 7.9.1, under `connect-mongo`, `mongoose` and `mongodb-memory-server-core`. |
 | `pnpm run format:check` | Failed on `pnpm-lock.yaml` until `.prettierignore` listed it. `pnpm-workspace.yaml` passed. |
@@ -192,8 +193,9 @@ Create `pnpm-workspace.yaml`:
 # No dependency may run an install script. A dependency with one must be listed
 # here, or the install fails. `false` skips the script. `true` would run it.
 allowBuilds:
-  # Its script only checks the platform binary and swaps the JavaScript
-  # launcher for it. The `esbuild` command works without it.
+  # Its script checks the platform binary, fetches it if the platform package
+  # is missing, and swaps the JavaScript launcher for it. pnpm installs the
+  # platform package, so the `esbuild` command works without the script.
   esbuild: false
   # package.json also sets config.mongodbMemoryServer.disablePostinstall. The
   # mongod binary downloads on the first test run.
@@ -234,7 +236,7 @@ pnpm-lock.yaml
 
 ### 4. Check the dependency tree
 
-pnpm links `node_modules` with symlinks, and a package can load only what it declares. The tests and the prod-only install in the local trial loaded everything the app needs.
+pnpm links `node_modules` with symlinks. Only the root project is strict: the app can load only what `package.json` declares. By default pnpm hoists every dependency to `node_modules/.pnpm/node_modules`, so dependencies can still load packages they don't list ([pnpm: hoist][pnpm-hoist]). The app itself imports no undeclared package. The tests and the prod-only install in the local trial loaded everything the app needs.
 
 Compare with the baseline:
 
@@ -264,7 +266,7 @@ pnpm 12 sets `verifyDepsBeforeRun: install` by default, so `pnpm run` installs f
 
 ### 6. Update Dependabot
 
-In `.github/dependabot.yml`, keep `package-ecosystem: npm`. Dependabot finds pnpm from `pnpm-lock.yaml`.
+In `.github/dependabot.yml`, keep `package-ecosystem: npm`. Dependabot picks pnpm from the lockfile first, then from `packageManager` ([dependabot-core package manager detection][dbc-detect]), and it fetches `pnpm-lock.yaml` ([dependabot-core file fetcher][dbc-fetch]).
 
 Add this under the `npm` entry, after `open-pull-requests-limit: 5`:
 
@@ -339,7 +341,7 @@ Replacement, when the docs PR with this plan merges:
   that plan's pull request merges.
 ```
 
-When the pnpm pull request merges, delete that item and add this paragraph after the line `(#80). The three live checks from Express 5 passed (owner, 2026-10-15).`:
+When the pnpm pull request merges, delete that item and add this paragraph at the end of the file, after the line `live `/login` were checked live and are fine.`:
 
 ```text
 Closed on <merge date>: the move from npm to pnpm 12 (#<PR>). Install scripts of
@@ -517,6 +519,8 @@ public/vendor/ three.js, minified by the postinstall script on every install; no
 4. **Does a security fix under a day old get through?** Dependabot skips its cooldown and its `minimumReleaseAge` floor for security updates ([GitHub: cooldown][gh-cooldown], [dependabot-core][dbc]). But `pnpm install` in CI re-checks every lockfile entry against `minimumReleaseAge` ([pnpm: trustLockfile][pnpm-trustlockfile]). Expect such a pull request to fail CI until the version is a day old. To take it sooner, add that exact version to `minimumReleaseAgeExclude` ([pnpm: minimumReleaseAgeExclude][pnpm-mra-exclude]). Watch the first security update after the merge.
 5. **The Dependabot changelog post of 2026-10-20 was not read.** blog.github.com and github.blog were blocked. The docs source confirms pnpm 7 to 12. The date comes from the post's URL as GitHub's docs cite it.
 6. **Does Render's first pnpm build fail the release-age check?** Every package in the lockfile is older than a day today, so it should pass. A lockfile bump merged and deployed within a day of a release would fail the Render build for the same reason as question 4.
+7. **Does Render turn on Corepack by itself when `package.json` has `packageManager`?** If it does, Corepack may run pnpm in place of the `npx` command. No Render source was readable. The preview's build log answers this.
+8. **The `npx` spec breaks if `packageManager` gains a hash.** A value such as `pnpm@12.31.0+sha512...` is not a version `npx` accepts. Keep the field as `pnpm@<version>`, or change the build command to strip the suffix.
 
 ## Rollback
 
@@ -527,6 +531,13 @@ Revert the merge commit on `main`. The transitional build command from step 7 ru
 The pnpm.io links point at the docs source on GitHub, pinned to commit `0a48276`. pnpm.io serves the same files, but it was blocked from this machine. The docs.github.com links point at the github/docs source, pinned to `42fad8b`, for the same reason.
 
 [pnpm-configuring]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/configuring.md?plain=1#L6-L12
+[pnpm-global-config]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/configuring.md?plain=1#L36
+[pnpm-hoist]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/settings/node-modules.md?plain=1#L406-L412
+[pnpm-permissions]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/settings/build.md?plain=1#L532-L558
+[pnpm-audit-src]: https://github.com/pnpm/pnpm/blob/v12.31.0/pnpm/crates/cli/src/cli_args/audit/advisories.rs#L253-L264
+[esbuild-fallback]: https://github.com/evanw/esbuild/blob/v0.28.2/lib/npm/node-install.ts#L269-L311
+[dbc-detect]: https://github.com/dependabot/dependabot-core/blob/fab0c91f964bc7da6005aaefc9d69c2f670efc07/npm_and_yarn/lib/dependabot/npm_and_yarn/package_manager.rb#L97-L122
+[dbc-fetch]: https://github.com/dependabot/dependabot-core/blob/fab0c91f964bc7da6005aaefc9d69c2f670efc07/npm_and_yarn/lib/dependabot/npm_and_yarn/file_fetcher.rb#L413-L418
 [pnpm-env]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/configuring.md?plain=1#L62-L78
 [pnpm-npmrc]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/npmrc.md?plain=1#L28-L42
 [pnpm-ignorescripts]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/settings/build.md?plain=1#L7-L17
