@@ -236,7 +236,7 @@ pnpm-lock.yaml
 
 ### 4. Check the dependency tree
 
-pnpm links `node_modules` with symlinks. Only the root project is strict: the app can load only what `package.json` declares. By default pnpm hoists every dependency to `node_modules/.pnpm/node_modules`, so dependencies can still load packages they don't list ([pnpm: hoist][pnpm-hoist]). The app itself imports no undeclared package. The tests and the prod-only install in the local trial loaded everything the app needs.
+pnpm links `node_modules` with symlinks. By default pnpm creates a semistrict `node_modules`: dependencies can load undeclared dependencies, but code outside `node_modules` cannot ([pnpm: semistrict node_modules][pnpm-semistrict]). So the app can load only what `package.json` declares. By default pnpm hoists every dependency to `node_modules/.pnpm/node_modules`, so dependencies can still load packages they don't list ([pnpm: hoist][pnpm-hoist]). The app itself imports no undeclared package. That comes from a grep of the repo's `.js` and `.mjs` files for `require`, `import` and `from`. The two undeclared names, `mapbox-gl` (`routes/index.js` line 5) and `numeral` (`models/campground.js` line 2), are in commented-out lines. The tests and the prod-only install in the local trial loaded everything the app needs.
 
 Compare with the baseline:
 
@@ -341,7 +341,7 @@ Replacement, when the docs PR with this plan merges:
   that plan's pull request merges.
 ```
 
-When the pnpm pull request merges, delete that item and add this paragraph at the end of the file, after the line `live `/login` were checked live and are fine.`:
+When the pnpm pull request merges, delete that item and add this paragraph at the end of the file, after the line `` live `/login` were checked live and are fine. ``:
 
 ```text
 Closed on <merge date>: the move from npm to pnpm 12 (#<PR>). Install scripts of
@@ -520,7 +520,7 @@ public/vendor/ three.js, minified by the postinstall script on every install; no
 5. **The Dependabot changelog post of 2026-10-20 was not read.** blog.github.com and github.blog were blocked. The docs source confirms pnpm 7 to 12. The date comes from the post's URL as GitHub's docs cite it.
 6. **Does Render's first pnpm build fail the release-age check?** Every package in the lockfile is older than a day today, so it should pass. A lockfile bump merged and deployed within a day of a release would fail the Render build for the same reason as question 4.
 7. **Does Render turn on Corepack by itself when `package.json` has `packageManager`?** If it does, Corepack may run pnpm in place of the `npx` command. No Render source was readable. The preview's build log answers this.
-8. **The `npx` spec breaks if `packageManager` gains a hash.** A value such as `pnpm@12.31.0+sha512...` is not a version `npx` accepts. Keep the field as `pnpm@<version>`, or change the build command to strip the suffix.
+8. **A hash suffix on `packageManager` is low risk for the `npx` command.** A value such as `pnpm@12.31.0+sha512.<hex>` still resolves to 12.31.0. npm's `npm-package-arg` parses it as a version, `semver.valid` returns `12.31.0`, and `npm-pick-manifest` picks 12.31.0, because semver ignores build metadata. The fact-check on 2027-01-01 tested this offline with npm's bundled modules, not against the registry. The Render preview confirms it if the field ever gains a hash.
 
 ## Rollback
 
@@ -532,6 +532,7 @@ The pnpm.io links point at the docs source on GitHub, pinned to commit `0a48276`
 
 [pnpm-configuring]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/configuring.md?plain=1#L6-L12
 [pnpm-global-config]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/configuring.md?plain=1#L36
+[pnpm-semistrict]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/settings/node-modules.md?plain=1#L519-L520
 [pnpm-hoist]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/settings/node-modules.md?plain=1#L406-L412
 [pnpm-permissions]: https://github.com/pnpm/pnpm.io/blob/0a48276144edbcd50873896288b285c9c537b55f/docs/settings/build.md?plain=1#L532-L558
 [pnpm-audit-src]: https://github.com/pnpm/pnpm/blob/v12.31.0/pnpm/crates/cli/src/cli_args/audit/advisories.rs#L253-L264
