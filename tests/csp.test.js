@@ -89,6 +89,15 @@ test('every external script on /campsites is allowed by script-src', async () =>
 	assertScriptsAllowed(await request(app).get('/campsites'))
 })
 
+// The results page loads the scene's scripts too (landingHero.ejs).
+test('every external script on /campsites/search is allowed by script-src', async () => {
+	nock(RIDB)
+		.get('/api/v1/facilities')
+		.query({query: 'csp', limit: '25', sort: 'Date', full: 'true'})
+		.reply(200, list)
+	assertScriptsAllowed(await request(app).get('/campsites/search?search=csp'))
+})
+
 test('every external script on a campsite page is allowed by script-src', async () => {
 	nock(RIDB)
 		.get('/api/v1/facilities/233115')
