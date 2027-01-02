@@ -34,17 +34,18 @@ axios.defaults.headers = {
 // *** Try to save the response to Local Storage
 // *** Try to use campsite data in mongoDB to populate the homepage map and maybe cards... maybe need description data not in mongoDB.
 
-// The index lists this search, and its form starts with the same choices:
-// Activity 9 is Camping. The values are strings, as a form sends them, so the
-// form can mark its options.
-const DEFAULT_SEARCH = {activity: '9', limit: '25'}
+// The index lists this search, and its form starts with the same choices.
+// The values are strings, as a form sends them, so the form can mark its
+// options. activityLabel names activity 9 on the page and is not sent to RIDB.
+const DEFAULT_SEARCH = {activity: '9', activityLabel: 'Camping', limit: '25'}
 // The search form's Limit options. RIDB answers a missing or empty limit
 // with up to 1000 full records, which can time out.
 const LIMITS = ['10', '25', '50']
 
 router.get('/', async (req, res) => {
 	// full: true adds each facility's photos, address and parent rec area.
-	const params = {...DEFAULT_SEARCH, full: true, sort: 'Date'}
+	const {activity, limit} = DEFAULT_SEARCH
+	const params = {activity, limit, full: true, sort: 'Date'}
 	const response = await axios.get('/facilities', {
 		params,
 		cache: {ttl: 1800000},
